@@ -1,5 +1,11 @@
 # FitCenter — trạng thái tiếp tục
 
+## Dữ liệu buổi bảo vệ — 29/11/2026
+
+Task trên nhánh `codex/demo-seed-20pt-50members`, base main `1e6a8310a208bc5aac9fdc300af78830cda3ae02`. Đã chuẩn bị helper nạp dữ liệu qua API: 20 PT + 50 Member ACTIVE qua OTP/password thật của mail sink loopback; 3 plan, 50 initial Membership/COUNTER receipts, 120 slot, 30 Booking CONFIRMED, 10 CANCELLED, 9 renewal simulator payments, 55 paid periods. Không đổi UI/Java nghiệp vụ/migration/default gates; không nạp vào database manual demo cũ. Các thay đổi UI chưa commit ở checkout chạy demo được để nguyên; task làm ở worktree riêng.
+
+Kiểm tra mới: 10 Node tests đạt, inventory frozen đạt, nạp thật trên một cặp DB nonce mới đã guard cùng backend/mail; readback 20 PT/50 Member login được và đúng UUID/trạng thái. Chạy lại COMPLETE không tạo dữ liệu; fingerprint cả 28 bảng (gồm Flyway) giữ nguyên. Đây là kiểm chứng helper/API/PostgreSQL, không chạy lại Flutter UI/full Backend hoặc Face accuracy. Backend dùng JAR/cache local sẵn có, không gọi là cold install. Hướng dẫn và giới hạn tại [DEMO_DATA](DEMO_DATA.md), [evidence](backend-handover/evidence/DEMO_DATA.md). Mật khẩu sinh runtime và file bàn giao ở private Temp ngoài Git. Không tự reset/cleanup dữ liệu hoặc replay write chưa rõ kết quả; trước buổi báo cáo mới nên chuẩn bị scope mới để lịch còn tương lai.
+
 Cập nhật25/11/2026: branch **release/core-main-candidate**, executable source **27e8beaf0ac835b2032ab71de3e9cc399fd49fad**, M04 fix4e0c243; base DB01 **8d3aa979**. Commit đóng sau source chỉ docs/evidence/env sample; Git là HEAD/remote thực tế. Người dùng cho phép commit/push/draft PR main; **chưa merge/deploy/DB chung**.
 
 **Fresh Web Core demo đạt**, combined cùng backend/DB/mail: Admin-only seed→plan/accounts/M03→OTP hai role→M04→PTslot→booking/cancel/rebook/readUUID→renewal PENDING/Admin SUCCESS→CURRENT/NEXT/reload. FAILED/CANCELLED/replay/ownership không cấp quyền sai. UI/theme/navigation gốc, Face tất cả off trong core-demo.

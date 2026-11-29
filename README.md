@@ -1,6 +1,6 @@
 # FitCenter — Core Backend và Flutter Web
 
-[Trạng thái hiện tại](docs/PROJECT_STATUS.md) · [Setup/demo tích hợp](docs/INTEGRATION_SETUP.md) · [Quyết định nghiệp vụ](docs/DECISIONS.md) · [API](docs/backend-handover/05_API_DOCUMENTATION.md)
+[Trạng thái hiện tại](docs/PROJECT_STATUS.md) · [Setup/demo tích hợp](docs/INTEGRATION_SETUP.md) · [Dữ liệu buổi bảo vệ: 20 PT, 50 hội viên](docs/DEMO_DATA.md) · [Quyết định nghiệp vụ](docs/DECISIONS.md) · [API](docs/backend-handover/05_API_DOCUMENTATION.md)
 
 Ba app Web giữ giao diện gốc: Member, PT và Admin. Đã có các lát cắt Account activation, Membership Plan/initial activation/read/renewal simulator và Booking. Đây chưa phải toàn bộ FitCenter hoặc một bản phát hành production.
 
