@@ -46,3 +46,5 @@ GitHub still BLOCKED pending protected-main conditions. Connector has repo push/
 
 
 Dependency candidate **e3373eb36516ca224a73b851272e3fb3bcb08daf** normally merges dataset head0ca348d into PR10; only README/status conflicts resolved, preserving both contents and attribution. Core/Flutter608blobs unchanged from6da4469, PR12 three executable blobs unchanged from0ca348d: **611combined source blobs** verified. Combined Node32guard+15data tests pass, reported as their existing groups, not new extra totals. No main merge; intended order PR12 then PR10.
+
+Clean detached checkout85e3f037678a72f26999306bf1a59c5b2378fa15:611source blobs match, SQL inventory passes, Node32guard/15data groups pass; 1053non-code Markdown relative links resolve. No SDK/build/credential/manifest copied. Old workspace HEADs089b5e2/f0cb793 remain unchanged with Face/cache/research untracked preserved.

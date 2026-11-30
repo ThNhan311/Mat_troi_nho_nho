@@ -103,3 +103,5 @@ Source sửa PR10 đã commit6da44690ede5ba6b6fc53384e77c63429ed94a93; evidence 
 Dependency preparation: normal merge of PR12 source0ca348d into PR10 candidate; README/status content from both branches retained. No main merge. Core executable remains6da4469; dataset helper remains0ca348d.
 
 Current dependency candidate e3373eb36516ca224a73b851272e3fb3bcb08daf verified611sourceblobs; Core6da4469 and dataset0ca348d unchanged. README/status dependency conflicts resolved; Node32+15groups pass. No main merge, waiting only external protected-main eligibility.
+
+Final clean-checkout check:611source blobs, approved13SQL inventory and1053relative Markdown links resolve; Node groups32/15pass. Main vẫn1e6a831, remotePR12=0ca348d. No new executable changes after source proofs.

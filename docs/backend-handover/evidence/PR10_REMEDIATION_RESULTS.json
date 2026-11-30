@@ -3668,5 +3668,15 @@
       "skipped": 0
     },
     "notMainMerge": true
+  },
+  "cleanCheckout": {
+    "head": "85e3f037678a72f26999306bf1a59c5b2378fa15",
+    "sourceBlobs": 611,
+    "linksChecked": 1053,
+    "missing": [],
+    "nodeGroups": {
+      "guard": 32,
+      "data": 15
+    }
   }
 }
