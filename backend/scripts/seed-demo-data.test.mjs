@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
-import {dataset, slotTimes, seed, httpClient, properties, DEFAULT_POLICY, EXPECTED} from './seed-demo-data.mjs';
+import {dataset, slotTimes, seed, httpClient, properties, DEFAULT_POLICY, EXPECTED, approvedHistory} from './seed-demo-data.mjs';
 
 const NOW = Date.parse('2026-11-29T18:30:00Z');
 const password = 'test-only-private-password';
@@ -191,4 +191,22 @@ test('HTTP errors redact server bodies and requests do not follow redirects', as
 test('reads Java properties fixture without publishing password', () => {
   assert.deepEqual(properties('# private\nadmin.email=admin@example.invalid\nadmin.password=a\\=b\\:c\nseeded=true\n'),
     {'admin.email': 'admin@example.invalid', 'admin.password': 'a=b:c', seeded: 'true'});
+});
+
+const migrationCandidate={legacyV7Included:false,v14Included:false,compatibilityCallbackIncluded:false,
+ versions:[1,2,3,4,5,6,8,9,10,11,12,13]};
+test('history guard accepts published twelve or exact additive V15 only',()=>{
+ assert.equal(approvedHistory(migrationCandidate),'1,2,3,4,5,6,8,9,10,11,12,13');
+ const next={...migrationCandidate,versions:[...migrationCandidate.versions,15],additionalMigrations:[{
+  version:15,path:'database/profile-rehearsal/V15__transactional_trainer_details_and_kiosk_requests.sql',
+  sha256:'5e29edbe3ede8c96ae4acbbad7cd1f845e16938cd1817f2b0df1867b5e3426a8'}]};
+ assert.equal(approvedHistory(next),'1,2,3,4,5,6,8,9,10,11,12,13,15');
+});
+test('history guard refuses destructive, unknown, duplicate or unpinned extensions',()=>{
+ for(const candidate of [
+  {...migrationCandidate,versions:[...migrationCandidate.versions,14]},
+  {...migrationCandidate,legacyV7Included:true},
+  {...migrationCandidate,additionalMigrations:[{version:15}]},
+  {...migrationCandidate,versions:[...migrationCandidate.versions,15],additionalMigrations:[{version:15,path:'wrong',sha256:'0'.repeat(64)}]}
+ ])assert.throws(()=>approvedHistory(candidate));
 });

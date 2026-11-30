@@ -10,7 +10,23 @@ import {verifyAccountResource} from './rehearsal-resource.mjs';
 const API = 'http://127.0.0.1:18086/api/v1';
 const MAIL = 'http://127.0.0.1:11036/take';
 const HOUR = 3600000, DAY = 24 * HOUR;
-const versions = '1,2,3,4,5,6,8,9,10,11,12,13';
+const baseVersions = [1,2,3,4,5,6,8,9,10,11,12,13];
+const profileMigration = Object.freeze({version:15,
+  path:'database/profile-rehearsal/V15__transactional_trainer_details_and_kiosk_requests.sql',
+  sha256:'5e29edbe3ede8c96ae4acbbad7cd1f845e16938cd1817f2b0df1867b5e3426a8'});
+// Explicit forward compatibility only: never accept every SQL file found on disk.
+export function approvedHistory(candidate) {
+  assert.equal(candidate.legacyV7Included,false);assert.equal(candidate.v14Included,false);
+  assert.equal(candidate.compatibilityCallbackIncluded,false);
+  const extension=candidate.additionalMigrations??[];
+  if(candidate.versions.length===baseVersions.length){
+    assert.deepEqual(candidate.versions,baseVersions);assert.equal(extension.length,0);
+  }else{
+    assert.deepEqual(candidate.versions,[...baseVersions,15]);assert.equal(extension.length,1);
+    for(const [field,value] of Object.entries(profileMigration))assert.equal(extension[0][field],value);
+  }
+  return candidate.versions.join(',');
+}
 const uuid = value => assert.match(value, /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i);
 export const EXPECTED = Object.freeze({pts: 20, members: 50, plans: 3, memberships: 50,
   slots: 120, confirmedBookings: 30, cancelledBookings: 10,
@@ -274,6 +290,7 @@ async function privateDirectory(path) {
 }
 
 async function guard(dir, expectedContainerId) {
+  const versions=approvedHistory(JSON.parse(await readFile(new URL('../../database/core-demo-candidate.json',import.meta.url),'utf8')));
   assert(process.env.PGPASSWORD, 'Use Seed-DemoData.ps1 to load the selected private resource credential');
   const resource = JSON.parse(await readFile(resolve(dir, 'account-resource.json'), 'utf8'));
   const run = JSON.parse(await readFile(resolve(dir, 'current-run.json'), 'utf8'));

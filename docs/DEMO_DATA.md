@@ -88,3 +88,10 @@ node backend/scripts/core-demo-inventory.mjs
 ```
 
 Node tests kiểm lịch qua tháng/năm/ngày nhuận, policy không phù hợp, xung đột email, bảo toàn dữ liệu ngoài seed, không ghi lặp khi chạy lại, dừng sau kết quả ghi chưa rõ và phát hiện dữ liệu readback thay đổi. Đây là test điều phối với API giả lập. Kết quả chạy với backend/PostgreSQL thật được ghi riêng trong [evidence](backend-handover/evidence/DEMO_DATA.md).
+
+
+## Compatibility after PR10 review
+
+The guard reads the tracked fresh-demo inventory. It accepts only V1-V6,V8-V13, or that exact sequence plus the reviewed additive V15 profile/kiosk migration with its pinned path/SHA256. It still rejects V7, V14, unknown migrations and unpinned extensions. This does not migrate an existing demo or enable kiosk/Face. The standard helper remains on its guarded Account resource/port15441; PR10's separate port15451 is used only by its compatibility harness.
+
+[Current review and fresh-resource API compatibility](backend-handover/evidence/PR12_REMEDIATION_20261130.md). No application business source is imported into this data PR.
