@@ -1,5 +1,7 @@
 # FitCenter
 
+[Dữ liệu buổi bảo vệ: 20 PT, 50 hội viên](docs/DEMO_DATA.md) — helper dữ liệu riêng của PR12; không chạy lại trên demo đang giữ.
+
 Quản lý phòng gym: backend Spring Boot và ba app Flutter Web. Bản demo chạy trên máy cá nhân.
 
 | App | Thư mục | Địa chỉ |
