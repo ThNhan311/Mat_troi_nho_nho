@@ -1,87 +1,79 @@
 # FitCenter
 
-[Dữ liệu buổi bảo vệ: 20 PT, 50 hội viên](docs/DEMO_DATA.md) — helper dữ liệu riêng của PR12; không chạy lại trên demo đang giữ.
+Hệ thống quản lý phòng tập: hội viên, huấn luyện viên, gói tập, đặt lịch PT và check-in bằng khuôn mặt.
 
-Quản lý phòng gym: backend Spring Boot và ba app Flutter Web. Bản demo chạy trên máy cá nhân.
+| Ứng dụng | Địa chỉ |
+|---|---|
+| Hội viên | http://localhost:3000 |
+| Huấn luyện viên | http://localhost:3001 |
+| Quản trị | http://localhost:3002 |
+| Kiosk check-in | Ứng dụng Windows |
 
-| App | Thư mục | Địa chỉ |
-|---|---|---|
-| Hội viên | `frontend/fitcenter_member` | http://localhost:3000 |
-| PT | `frontend/fitcenter_pt` | http://localhost:3001 |
-| Admin | `frontend/fitcenter_ad` | http://localhost:3002 |
+**Công nghệ:** Spring Boot (Java 21), PostgreSQL, Flutter, Python (nhận diện khuôn mặt).
 
-## Cần cài
+## Cài đặt
 
-Windows, JDK 21, Flutter, Node.js, Git, Docker Desktop (để chạy database).
+**Cần có:** Windows, Git, Node.js, JDK 21, Flutter (trong `PATH`), Docker Desktop (đang chạy).
+**Thêm cho kiosk:** Python 3.12, Visual Studio với *Desktop development with C++*, camera.
 
-## Cách chạy
-
-Chạy trong PowerShell tại thư mục gốc. Thư mục `$private` chứa mật khẩu tự sinh: để ngoài Git và đừng xóa.
-
-**1. Khai báo**
+Lấy mã nguồn bằng `git clone` (không tải ZIP) vào **đường dẫn ngắn**, ví dụ `C:\FitCenter` (đường dẫn quá sâu làm build kiosk lỗi `FTK1011`), rồi chạy tại thư mục gốc:
 
 ```powershell
-$jdk = Read-Host 'Thu muc JDK21'
-$private = Join-Path $env:LOCALAPPDATA ('Temp/fitcenter-core-' + [guid]::NewGuid().ToString('N'))
-$runner = 'backend/scripts/core-readiness.ps1'
-git fetch origin
-```
-
-**2. Tạo database, build backend, tạo tài khoản Admin**
-
-```powershell
-powershell.exe -ExecutionPolicy Bypass -File $runner -Action Provision -JavaHome $jdk -PrivateDirectory $private
-$id = (Get-Content "$private/account-resource.json" -Raw | ConvertFrom-Json).containerId
-powershell.exe -ExecutionPolicy Bypass -File $runner -Action Build -JavaHome $jdk -PrivateDirectory $private -ExpectedContainerId $id
-powershell.exe -ExecutionPolicy Bypass -File $runner -Action PrepareDemo -JavaHome $jdk -PrivateDirectory $private -ExpectedContainerId $id
-```
-
-Email và mật khẩu Admin nằm trong `$private\demo-core\demo-fixture.properties`.
-
-**3. Chạy backend** (cổng 18086, giữ cửa sổ này mở)
-
-```powershell
-powershell.exe -ExecutionPolicy Bypass -File $runner -Action ServeBackend -JavaHome $jdk -PrivateDirectory $private -ExpectedContainerId $id
-```
-
-**4. Build ba app** (cửa sổ khác)
-
-```powershell
-foreach ($app in 'member','pt','ad') {
-  Push-Location "frontend/fitcenter_$app"
-  flutter pub get
-  flutter build web --no-web-resources-cdn --dart-define=API_BASE_URL=http://localhost:18086/api/v1
-  Pop-Location
-}
-```
-
-**5. Chạy web** (mỗi lệnh một cửa sổ)
-
-```powershell
-node frontend/serve-booking-web.mjs member
+.\setup.ps1
 ```
 
 ```powershell
-node frontend/serve-booking-web.mjs pt
+.\start.ps1
 ```
+
+- `setup.ps1`: chạy lần đầu và mỗi khi code thay đổi. Dòng cuối cho biết file chứa tài khoản quản trị.
+- `start.ps1`: mở backend, web và kiosk.
+- Không dùng kiosk: thêm `-NoKiosk` vào cả hai lệnh.
+- Windows chặn script: chạy `Set-ExecutionPolicy -Scope Process Bypass` trước.
+
+## OTP
+
+Mặc định **gửi qua Gmail thật**, nên cần cấu hình trước khi chạy `start.ps1`: chép `fitcenter_smtp.example.ps1` thành `fitcenter_smtp.ps1`, rồi điền Gmail và App Password vào **bản chép**. Không điền thông tin thật vào file `.example`. Mã được gửi đến bất kỳ email nào nhập trong ứng dụng, nên khi thử chỉ dùng email của bạn.
+
+**Không dùng Gmail:** chạy bằng mail thử, chỉ nhận email `@example.invalid`:
 
 ```powershell
-node frontend/serve-booking-web.mjs ad
+.\start.ps1 -TestMail
 ```
 
-Mở bằng `localhost`, không dùng `127.0.0.1`.
+Bấm gửi mã trong ứng dụng, rồi xem mã bằng:
 
-## Mail cho demo
+```powershell
+.\start.ps1 -Otp ten@example.invalid
+```
 
-Dùng mail sink loopback và địa chỉ tổng hợp `@example.invalid` theo [setup](docs/INTEGRATION_SETUP.md). Không bật SMTP thật trong lượt chạy tự động. Adapter SMTP ngoài máy có cấu hình riêng qua env nhưng chưa được nghiệm thu production trong phạm vi này.
+Muốn đổi loại mail khi backend đang chạy thì đóng cửa sổ backend trước.
+
+## Dữ liệu mẫu
+
+Chỉ dùng cho database mới. Lệnh này tự dùng mail thử, nên nếu backend đang chạy bằng Gmail thì đóng nó trước:
+
+```powershell
+.\start.ps1 -DemoData
+```
+
+Khi script dừng lại, đăng nhập trang quản trị, lưu **Chính sách đặt lịch** là 14 ngày / 2 giờ / 4 giờ / 5 lịch, rồi nhấn Enter. Xem [chi tiết](docs/DEMO_DATA.md).
+
+## Kiosk
+
+Đăng ký khuôn mặt tại **Quản trị → Hội viên & PT**, sau đó đứng trước camera để check-in.
 
 ## Lưu ý
 
-- Thanh toán là **giả lập** (FitBank và mã QR không có thật).
-- Check-in khuôn mặt mặc định **tắt** và chưa chống được ảnh giả.
-- Số điện thoại và giới tính PT ghi nguyên tử vào DB qua V15. File cũ chỉ là nguồn import đọc-only; không ghi file từ transaction.
-- Các kiểm thử dùng resource/credential mới và cache công cụ, không phải cold install. Gặp lỗi, xem [hướng dẫn chi tiết](docs/INTEGRATION_SETUP.md).
+- **Không xóa** `local-private/` và các thư mục `fitcenter-core-*` trong `%LOCALAPPDATA%\Temp`: chứa khóa và thông tin database.
+- **Database từ bản cũ:** sao lưu và thử trên bản sao trước khi chạy ([hướng dẫn](docs/PR10_REMEDIATION.md)).
+- Không đưa mật khẩu, thư mục `build` của kiosk, model hoặc dữ liệu khuôn mặt lên Git hay gửi cho người khác.
+- Face Service chạy ẩn, đóng các cửa sổ không tắt được nó.
 
-Tài liệu khác: [trạng thái](docs/PROJECT_STATUS.md) · [quyết định](docs/DECISIONS.md) · [API](docs/backend-handover/05_API_DOCUMENTATION.md)
+## Giới hạn
 
-Current PR remediation/test setup: [PR10 guarded quickstart](docs/PR10_REMEDIATION.md). Session remains memory-only in the supported build. Real SMTP is outside this automated test scope; use the loopback synthetic mail sink.
+Bản demo, không dùng để vận hành thật: thanh toán là mô phỏng; kiosk không chống được ảnh giả và không điều khiển cửa (thông báo mở cửa chỉ để minh họa).
+
+## Tài liệu
+
+[Cài đặt chi tiết](docs/INTEGRATION_SETUP.md) · [API](docs/backend-handover/05_API_DOCUMENTATION.md) · [Face Service](docs/face/API_CONTRACT.md) · [Trạng thái dự án](docs/PROJECT_STATUS.md)

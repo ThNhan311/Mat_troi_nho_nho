@@ -1,3 +1,5 @@
+> Chạy demo thông thường: dùng `setup.ps1` và `start.ps1` theo [README](../README.md). Tài liệu này mô tả chi tiết các bước kiểm tra an toàn phía sau.
+
 # Portable Core setup và demo tích hợp — Windows
 
 [Repository overview](../README.md), [trạng thái](PROJECT_STATUS.md), [quyết định](DECISIONS.md). Đây là **fresh demo/dev Web Core trên DB test riêng**, không production deployment. Chuỗi V1–V6,V8–V13,V15 được ghim nguyên bytes; số version không liên tục hợp lệ. V7 legacy, V14 và compatibility callback **không** thuộc fresh path. [Fresh manifest](../database/core-demo-candidate.json) pin exact [SQL inventory](../database/enrollment-integration-candidate.json); cờ releaseReady=false trong inventory lịch sử không phải kết luận fresh demo thất bại. `targetUpgradeVerified=false`: chưa có DB cũ thực tế được nâng cấp. [Upgrade riêng](DB01_UPGRADE.md). [R01 snapshot](backend-handover/evidence/R01_MAIN_INTEGRATION_READINESS.md) ghi các lỗi trước R02.

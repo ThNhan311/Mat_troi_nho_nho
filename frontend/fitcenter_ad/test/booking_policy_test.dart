@@ -68,10 +68,7 @@ Future<void> fill(
 }
 
 Future<void> save(WidgetTester t) async {
-  final button = find.widgetWithText(
-    FilledButton,
-    'Kiểm tra và lưu chính sách',
-  );
+  final button = find.widgetWithText(FilledButton, 'Lưu');
   await t.ensureVisible(button);
   await t.tap(button);
   await t.pumpAndSettle();
@@ -222,12 +219,22 @@ void main() {
     await fill(t);
     await save(t);
     expect(writes, 1);
-    expect(find.text('Đã lưu chính sách từ máy chủ.'), findsOneWidget);
-    expect(
-      find.text('02/01/2030 10:00'),
-      findsWidgets,
-    );
+    expect(find.text('Đã lưu.'), findsOneWidget);
     expect(find.byType(DatePickerDialog), findsNothing);
+  });
+  testWidgets('fields share two equal columns, one when narrow', (t) async {
+    final api = client((_) async => json(dto()));
+    addTearDown(api.dispose);
+    await page(t, api);
+    Rect field(int i) => t.getRect(find.byType(TextFormField).at(i));
+    expect(field(0).top, field(1).top);
+    expect(field(2).top, field(3).top);
+    expect(field(0).width, field(1).width);
+    expect(field(2).top, greaterThan(field(0).bottom));
+    t.view.physicalSize = const Size(420, 2200);
+    await t.pumpAndSettle();
+    expect(field(1).top, greaterThan(field(0).bottom));
+    expect(t.takeException(), isNull);
   });
   testWidgets('GET fills server values; validation blocks write', (t) async {
     var writes = 0;
@@ -277,13 +284,9 @@ void main() {
     await page(t, api);
     await save(t);
     expect(writes, 1);
-    expect(
-      find.textContaining('Chưa xác định được kết quả lưu.'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Chưa rõ đã lưu hay chưa.'), findsOneWidget);
     expect(t.widget<FilledButton>(find.byType(FilledButton)).onPressed, null);
-    await t.ensureVisible(find.text('Tải lại chính sách'));
-    await t.tap(find.text('Tải lại chính sách'));
+    await t.tap(find.byTooltip('Tải lại chính sách'));
     await t.pumpAndSettle();
     expect(
       t.widget<FilledButton>(find.byType(FilledButton)).onPressed,
@@ -307,7 +310,7 @@ void main() {
     await page(t, api);
     await save(t);
     expect(find.textContaining('ERR_POLICY'), findsOneWidget);
-    expect(find.text('Đã lưu chính sách từ máy chủ.'), findsNothing);
+    expect(find.text('Đã lưu.'), findsNothing);
   });
   testWidgets('save locks form and prevents double submit', (t) async {
     final gate = Completer<http.Response>();
@@ -348,7 +351,7 @@ void main() {
     gate.complete(json(dto()));
     await t.pumpAndSettle();
     expect(find.byKey(const Key('login')), findsOneWidget);
-    expect(find.text('Đã lưu chính sách từ máy chủ.'), findsNothing);
+    expect(find.text('Đã lưu.'), findsNothing);
   });
   testWidgets('logout during PUT discards response and no success', (t) async {
     final gate = Completer<http.Response>();

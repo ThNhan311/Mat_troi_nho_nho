@@ -4,7 +4,8 @@ import 'desktop_shell.dart';
 
 import '../services/api_client.dart';
 import '../services/booking_policy_service.dart';
-import '../services/vietnam_time.dart';
+
+const _savedMessage = 'Đã lưu.';
 
 class BookingPolicyPage extends StatefulWidget {
   final BookingPolicyService service;
@@ -111,7 +112,7 @@ class _BookingPolicyPageState extends State<BookingPolicyPage> {
       setState(() {
         _policy = policy;
         _fill(policy);
-        _saveMessage = 'Đã lưu chính sách từ máy chủ.';
+        _saveMessage = _savedMessage;
       });
     } on ApiError catch (e) {
       if (mounted)
@@ -124,60 +125,91 @@ class _BookingPolicyPageState extends State<BookingPolicyPage> {
     }
   }
 
-  Widget _buildNumberField({
+  Widget _numberField({
     required String title,
-    required String label,
     required String suffix,
     required TextEditingController controller,
     required int minimum,
     required String fieldName,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-        const SizedBox(height: 8),
-        TextFormField(
-          key: ValueKey(fieldName),
-          enabled: !_busy && _readReady && !_reconcile,
-          controller: controller,
-          keyboardType: TextInputType.number,
-          decoration: InputDecoration(
-            labelText: label,
-            suffixText: suffix,
-          ),
-          validator: (value) => validatePolicyInteger(value, minimum),
-          onChanged: (_) {
-            setState(() {
-              _saveMessage = null;
-            });
-          },
-        ),
-      ],
-    );
-  }
+  }) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
+      const SizedBox(height: 8),
+      TextFormField(
+        key: ValueKey(fieldName),
+        enabled: !_busy && _readReady && !_reconcile,
+        controller: controller,
+        keyboardType: TextInputType.number,
+        decoration: InputDecoration(suffixText: suffix),
+        validator: (value) => validatePolicyInteger(value, minimum),
+        onChanged: (_) => setState(() => _saveMessage = null),
+      ),
+    ],
+  );
 
-  Widget _buildSummaryRow({
-    required IconData icon,
-    required String title,
-    required String value,
-  }) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: Icon(icon),
-      title: Text(title),
-      trailing: Text(value, textAlign: TextAlign.end),
+  /// Two equal columns when there is room, otherwise one.
+  Widget _fields() {
+    final fields = [
+      _numberField(
+        title: 'Đặt trước tối đa',
+        suffix: 'ngày',
+        controller: _daysController,
+        minimum: 1,
+        fieldName: 'Thời gian đặt trước tối đa',
+      ),
+      _numberField(
+        title: 'Báo trước tối thiểu',
+        suffix: 'giờ',
+        controller: _noticeHoursController,
+        minimum: 0,
+        fieldName: 'Thời gian báo trước tối thiểu',
+      ),
+      _numberField(
+        title: 'Hạn hủy trước giờ tập',
+        suffix: 'giờ',
+        controller: _cancelHoursController,
+        minimum: 0,
+        fieldName: 'Thời hạn hủy lịch',
+      ),
+      _numberField(
+        title: 'Số lịch sắp tới tối đa',
+        suffix: 'lịch',
+        controller: _futureBookingsController,
+        minimum: 1,
+        fieldName: 'Số lịch tương lai tối đa',
+      ),
+    ];
+    const gap = 20.0;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final columns = box.maxWidth >= 640 ? 2 : 1;
+        final width = (box.maxWidth - gap * (columns - 1)) / columns;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (final field in fields) SizedBox(width: width, child: field),
+          ],
+        );
+      },
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final colors = Theme.of(context).colorScheme;
+    final saved = _saveMessage == _savedMessage;
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Chính sách đặt lịch'),
         actions: [
+          IconButton(
+            tooltip: 'Tải lại chính sách',
+            onPressed: _busy ? null : _load,
+            icon: const Icon(Icons.refresh),
+          ),
           if (!AdminDesktopScope.isDesktop(context))
             IconButton(
               tooltip: 'Đăng xuất',
@@ -188,186 +220,58 @@ class _BookingPolicyPageState extends State<BookingPolicyPage> {
       ),
       body: Form(
         key: _formKey,
-        child: ListView(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(20),
-          children: [
-            Text(
-              'Quy định đặt lịch',
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'Thiết lập thời gian và giới hạn đặt lịch PT.',
-              style: theme.textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 20),
-
-            if (_busy) const LinearProgressIndicator(),
-            if (!_loading && _readReady && _policy == null)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 12),
-                child: Text(
-                  'Chưa cấu hình chính sách. Nhập các giá trị để tạo cấu hình đầu tiên.',
-                ),
-              ),
-            if (_reconcile)
-              const Text(
-                'Chưa xác định được kết quả lưu. Hãy tải lại chính sách để đối chiếu trước khi lưu tiếp.',
-              ),
-            OutlinedButton.icon(
-              onPressed: _busy ? null : _load,
-              icon: const Icon(Icons.refresh),
-              label: const Text('Tải lại chính sách'),
-            ),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildNumberField(
-                      title: 'Thời gian đặt lịch trước tối đa',
-                      label: 'Số ngày',
-                      suffix: 'ngày',
-                      controller: _daysController,
-                      minimum: 1,
-                      fieldName: 'Thời gian đặt trước tối đa',
+          child: Card(
+            margin: EdgeInsets.zero,
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_busy) const LinearProgressIndicator(),
+                  if (!_loading && _readReady && _policy == null)
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 16),
+                      child: Text('Chưa cấu hình chính sách.'),
                     ),
-                    const SizedBox(height: 20),
-
-                    _buildNumberField(
-                      title: 'Thời gian báo trước tối thiểu',
-                      label: 'Số giờ',
-                      suffix: 'giờ',
-                      controller: _noticeHoursController,
-                      minimum: 0,
-                      fieldName: 'Thời gian báo trước tối thiểu',
-                    ),
-                    const SizedBox(height: 20),
-
-                    _buildNumberField(
-                      title: 'Thời hạn hủy lịch',
-                      label: 'Hủy trước giờ tập',
-                      suffix: 'giờ',
-                      controller: _cancelHoursController,
-                      minimum: 0,
-                      fieldName: 'Thời hạn hủy lịch',
-                    ),
-                    const SizedBox(height: 20),
-
-                    _buildNumberField(
-                      title: 'Số lịch tương lai tối đa',
-                      label: 'Số lịch',
-                      suffix: 'lịch',
-                      controller: _futureBookingsController,
-                      minimum: 1,
-                      fieldName: 'Số lịch tương lai tối đa',
-                    ),
-
-                    const Divider(height: 32),
-
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.calendar_month_outlined),
-                      title: const Text('Ngày bắt đầu áp dụng'),
-                      subtitle: Text(
-                        _policy == null
-                            ? 'Chưa cấu hình'
-                            : vietnamShortTime(_policy!.effectiveFrom),
+                  _fields(),
+                  const SizedBox(height: 24),
+                  if (_reconcile)
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        'Chưa rõ đã lưu hay chưa. Bấm tải lại để kiểm tra.',
                       ),
                     ),
-
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Chính sách có hiệu lực ngay khi lưu. Hạn hủy mới áp dụng cho các yêu cầu Member hủy sau cập nhật, kể cả booking đã tạo trước đó. Giảm giới hạn không tự hủy hoặc sửa booking đã có.',
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            const SizedBox(height: 16),
-
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Chính sách trên máy chủ',
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
+                  if (_saveMessage != null)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: Text(
+                        _saveMessage!,
+                        style: TextStyle(
+                          color: saved ? colors.primary : colors.error,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 8),
-
-                    _buildSummaryRow(
-                      icon: Icons.calendar_month_outlined,
-                      title: 'Đặt trước tối đa',
-                      value: _policy == null
-                          ? '—'
-                          : '${_policy!.maxAdvanceDays} ngày',
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: SizedBox(
+                      width: 200,
+                      child: FilledButton.icon(
+                        onPressed: _busy || !_readReady || _reconcile
+                            ? null
+                            : _savePolicy,
+                        icon: const Icon(Icons.save_outlined),
+                        label: const Text('Lưu'),
+                      ),
                     ),
-                    _buildSummaryRow(
-                      icon: Icons.access_time,
-                      title: 'Báo trước tối thiểu',
-                      value: _policy == null
-                          ? '—'
-                          : '${_policy!.minNoticeHours} giờ',
-                    ),
-                    _buildSummaryRow(
-                      icon: Icons.event_busy_outlined,
-                      title: 'Hạn hủy lịch',
-                      value: _policy == null
-                          ? '—'
-                          : '${_policy!.cancelDeadlineHours} giờ',
-                    ),
-                    _buildSummaryRow(
-                      icon: Icons.event_available_outlined,
-                      title: 'Số lịch tương lai tối đa',
-                      value: _policy == null
-                          ? '—'
-                          : '${_policy!.maxFutureBookings} lịch',
-                    ),
-                    _buildSummaryRow(
-                      icon: Icons.calendar_today_outlined,
-                      title: 'Bắt đầu áp dụng',
-                      value: _policy == null
-                          ? 'Chưa cấu hình'
-                          : vietnamShortTime(_policy!.effectiveFrom),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-
-            const SizedBox(height: 16),
-
-            if (_saveMessage != null) ...[
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  color: _saveMessage!.startsWith('Đã lưu')
-                      ? Colors.green.withValues(alpha: 0.10)
-                      : Colors.orange.withValues(alpha: 0.10),
-                ),
-                child: Text(_saveMessage!),
-              ),
-              const SizedBox(height: 12),
-            ],
-
-            FilledButton.icon(
-              onPressed: _busy || !_readReady || _reconcile
-                  ? null
-                  : _savePolicy,
-              icon: const Icon(Icons.save_outlined),
-              label: const Text('Kiểm tra và lưu chính sách'),
-            ),
-          ],
+          ),
         ),
       ),
     );

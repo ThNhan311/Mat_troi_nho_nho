@@ -1,11 +1,11 @@
 {
-    "name": "fitcenter_ad",
-    "short_name": "fitcenter_ad",
+    "name": "FitCenter Admin",
+    "short_name": "FitCenter Admin",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Trang quản trị FitCenter",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

@@ -1,4 +1,3 @@
-# Local credentials and private rehearsal authority. Keep templates tracked.
 **/.env
 **/.env.*
 !**/.env.example
@@ -8,3 +7,12 @@
 **/demo-fixture.properties
 **/*-private.log
 /local-private/
+/fitcenter_smtp.ps1
+**/mail-control.key
+**/demo_env.ps1
+**/*.private.txt
+**/*.private.json
+*.enc
+*.log
+TAI_KHOAN*
+.vscode/

@@ -24,14 +24,19 @@ class KioskSuccessScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           const Text(
-            'Check-in th\u1eed nghi\u1ec7m\n'
-            'Ch\u01b0a x\u00e1c minh liveness \u2022 Kh\u00f4ng m\u1edf c\u1eeda th\u1eadt',
+            'Check-in th\u00e0nh c\u00f4ng',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Colors.greenAccent,
               fontSize: 26,
               fontWeight: FontWeight.w500,
             ),
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Thanh chắn cửa đã được mở.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Colors.white, fontSize: 22),
           ),
         ],
       ),

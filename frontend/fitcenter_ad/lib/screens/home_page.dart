@@ -82,13 +82,14 @@ class AdminHomePage extends StatelessWidget {
       group: 'Vận hành',
       icon: Icons.event_available_outlined,
       title: 'Chính sách đặt lịch',
+      maxWidth: 1600,
       builder: (_) => BookingPolicyPage(service: service, onLogout: onLogout),
     ),
     AdminSection(
       group: 'Vận hành',
       icon: Icons.payments_outlined,
       title: 'Duyệt thanh toán',
-      maxWidth: 1000,
+      maxWidth: 1600,
       builder: (_) =>
           PaymentSimulatorPage(service: PaymentSimulatorService(service.api)),
     ),

@@ -1,11 +1,11 @@
 {
-    "name": "fitcenter_kiosk",
-    "short_name": "fitcenter_kiosk",
+    "name": "FitCenter Kiosk",
+    "short_name": "FitCenter Kiosk",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Màn hình check-in bằng khuôn mặt của FitCenter",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

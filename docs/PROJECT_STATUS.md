@@ -1,5 +1,12 @@
 # FitCenter — trạng thái tiếp tục
 
+## Nhánh feature/payment-table-kiosk — 30/11/2026
+
+- Thêm `setup.ps1`, `start.ps1` (mặc định gửi mail thật, `-TestMail` cho mail thử), Face Service `face/service` và CI. Cách chạy: [README](../README.md).
+- Giao diện Admin: bảng duyệt thanh toán, trang chính sách đặt lịch gọn, bộ lọc theo khuôn mặt và gói tập. Kiosk phát âm khi check-in thành công; dòng mở cửa chỉ là minh họa.
+- Đã chạy trên một máy: cài database mới, nạp dữ liệu mẫu, OTP qua mail thử (trước các thay đổi giao diện, âm thanh và mail mặc định). Chưa chạy: CI, máy khác, gửi Gmail thật bằng `start.ps1`, camera trên bản mới.
+- Lỗi đã biết: `pr10-rehearsal.ps1` với tên user có dấu cách; `TrainerLegacyFaultPostgresTest` lỗi khi chạy cả bộ trên database mới.
+
 > Latest review: [PR batch30/11](backend-handover/evidence/PR_BATCH_20261130.md); earlier dated sections below are historical evidence, not new test runs.
 
 ## Bộ dữ liệu thay thế PR11 — 30/11/2026
