@@ -1,5 +1,19 @@
 # FitCenter — trạng thái tiếp tục
 
+## Bộ dữ liệu thay thế PR11 — 30/11/2026
+
+Nguồn đầy đủ cho PR thay thế nằm ở nhánh `codex/demo-data-clean-display-names`, base main `1e6a831`; giữ đủ helper/guard/test/hướng dẫn của PR11 và các sửa tên theo yêu cầu. Tên 70 PT/Member khác nhau, không có nhãn DEMO; 3 tên gói cũng bỏ nhãn/mã scope. 13 Node tests và inventory SQL frozen đạt. Đã đồng bộ tên trong dữ liệu test đang chạy: 3 catalog plan, 55 paid periods, 9 quotes, 50 initial response snapshots và 7 event response snapshots; transaction đối chiếu cả 28 bảng xác nhận chỉ các trường tên/updated_at catalog được đổi. Giá, thời hạn, UUID, trạng thái, credential, receipt/fingerprint và audit lịch sử giữ nguyên. Ledger private đồng bộ; backend mới đọc lại đủ 70 tài khoản và dữ liệu cùng tên gói mới. Đây là sửa nhãn fixture tổng hợp, không đổi quy tắc snapshot của nghiệp vụ thật hoặc migration. Người dùng yêu cầu tạo PR mới thay PR11 và đóng PR11 sau khi bản thay thế sẵn sàng; không merge main hoặc đụng PR10. [Evidence](backend-handover/evidence/DEMO_DATA.md).
+
+## Điều chỉnh tên dữ liệu trình diễn — 30/11/2026
+
+Theo yêu cầu người dùng: hai nhóm PT/Member dùng 70 họ tên tự nhiên khác nhau, bỏ tên đã được yêu cầu loại và bỏ nhãn DEMO khỏi tên hiển thị. Đã sửa generator và thêm kiểm tra tên duy nhất không dựa vào tiền tố; 11 Node tests đạt. Bản local đang chạy đã cập nhật đúng 20 PT/50 Member qua API Admin của PR10, đồng bộ ledger và file tài khoản private. So sánh cả 28 bảng xác nhận chỉ full_name/updated_at của 70 profile cùng audit ACCOUNT_UPDATED tương ứng được đổi; UUID, email, password, Membership/payment/period/slot/Booking giữ nguyên. Không chạy lại seed, không tạo tài khoản mới hoặc sửa migration. Bằng chứng cập nhật nằm tại [DEMO_DATA](backend-handover/evidence/DEMO_DATA.md).
+
+## Dữ liệu buổi bảo vệ — 29/11/2026
+
+Task trên nhánh `codex/demo-seed-20pt-50members`, base main `1e6a8310a208bc5aac9fdc300af78830cda3ae02`. Đã chuẩn bị helper nạp dữ liệu qua API: 20 PT + 50 Member ACTIVE qua OTP/password thật của mail sink loopback; 3 plan, 50 initial Membership/COUNTER receipts, 120 slot, 30 Booking CONFIRMED, 10 CANCELLED, 9 renewal simulator payments, 55 paid periods. Không đổi UI/Java nghiệp vụ/migration/default gates; không nạp vào database manual demo cũ. Các thay đổi UI chưa commit ở checkout chạy demo được để nguyên; task làm ở worktree riêng.
+
+Kiểm tra mới: 10 Node tests đạt, inventory frozen đạt, nạp thật trên một cặp DB nonce mới đã guard cùng backend/mail; readback 20 PT/50 Member login được và đúng UUID/trạng thái. Chạy lại COMPLETE không tạo dữ liệu; fingerprint cả 28 bảng (gồm Flyway) giữ nguyên. Đây là kiểm chứng helper/API/PostgreSQL, không chạy lại Flutter UI/full Backend hoặc Face accuracy. Backend dùng JAR/cache local sẵn có, không gọi là cold install. Hướng dẫn và giới hạn tại [DEMO_DATA](DEMO_DATA.md), [evidence](backend-handover/evidence/DEMO_DATA.md). Mật khẩu sinh runtime và file bàn giao ở private Temp ngoài Git. Không tự reset/cleanup dữ liệu hoặc replay write chưa rõ kết quả; trước buổi báo cáo mới nên chuẩn bị scope mới để lịch còn tương lai.
+
 Cập nhật25/11/2026: branch **release/core-main-candidate**, executable source **27e8beaf0ac835b2032ab71de3e9cc399fd49fad**, M04 fix4e0c243; base DB01 **8d3aa979**. Commit đóng sau source chỉ docs/evidence/env sample; Git là HEAD/remote thực tế. Người dùng cho phép commit/push/draft PR main; **chưa merge/deploy/DB chung**.
 
 **Fresh Web Core demo đạt**, combined cùng backend/DB/mail: Admin-only seed→plan/accounts/M03→OTP hai role→M04→PTslot→booking/cancel/rebook/readUUID→renewal PENDING/Admin SUCCESS→CURRENT/NEXT/reload. FAILED/CANCELLED/replay/ownership không cấp quyền sai. UI/theme/navigation gốc, Face tất cả off trong core-demo.
