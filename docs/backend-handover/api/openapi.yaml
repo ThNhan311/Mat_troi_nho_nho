@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: FitCenter API — bản nháp cần review
-  version: face-service-integration-working-tree
+  version: pr10-transactional-profile-checkin-review
   description: Baseline 1b1e323 có Booking/D01 và Web Member/PT/Admin Policy; M-01 thêm Admin tạo plan và đọc ACTIVE trên giao diện gốc. D01 snapshot không start marker, completion giữ R04. Admin account create/list thêm trên V1-V6; PT activation mặc định503; profile activation-rehearsal đã đạt HTTP/PostgreSQL/SMTP/UI trên DB test riêng với V8 ở location riêng, không production rollout. M-03 thêm counter receipt/initial Membership trên membership-rehearsal default-off; M05/M06 thêm renewal/simulator default-off trên profile guard riêng; gateway thật chưa có.
 servers:
 - url: http://localhost:18081
@@ -22,6 +22,132 @@ x-face-service-v2:
   recovery: Complete retries same operation after timeout; no blind new enrollment
   errors: [ERR_FACE_SERVICE_UNAVAILABLE, ERR_FACE_SAMPLES_REQUIRED, ERR_FACE_ADAPTER_BINDING, ERR_FACE_ATTESTATION_INVALID, ERR_FACE_REAL_ADMISSION_NOT_ENABLED]
 paths:
+  /api/v1/admin/accounts/{userId}:
+    parameters:
+    - in: path
+      name: userId
+      required: true
+      schema: {type: string, format: uuid}
+    patch:
+      summary: ACTIVE ADMIN updates a Member/PT account and profile atomically
+      description: Email may change only before first activation; old challenges are invalidated. PT phone/gender require additive V15 and are DB-authoritative. No file write or memory publication participates in commit.
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fullName, email]
+              properties:
+                fullName: {type: string, minLength: 1, maxLength: 150}
+                email: {type: string, format: email, maxLength: 255}
+                phone: {type: string, nullable: true, pattern: '^\+?[0-9]{9,15}$'}
+                gender: {type: string, nullable: true, enum: [MALE, FEMALE]}
+      responses:
+        '204': {description: Committed account/profile update; no response body}
+        '400': {$ref: '#/components/responses/LifecycleValidation'}
+        '401': {$ref: '#/components/responses/LifecycleUnauthorized'}
+        '403': {$ref: '#/components/responses/LifecycleForbidden'}
+        '404': {description: Account not found}
+        '409': {description: Activated email or duplicate email conflict; no partial update}
+        '503': {description: ERR_TRAINER_DETAILS_UNAVAILABLE; no approved V15 table}
+    delete:
+      summary: ACTIVE ADMIN deletes only an unused Member/PT account
+      description: FK-linked Membership/payment/Booking/Attendance history prevents deletion with409. Activation state deletion rolls back on conflict. Avatar/legacy kiosk cleanup runs after DB commit and is not covered by that transaction.
+      security: [{bearerAuth: []}]
+      responses:
+        '204': {description: DB deletion committed; no body}
+        '401': {$ref: '#/components/responses/LifecycleUnauthorized'}
+        '403': {$ref: '#/components/responses/LifecycleForbidden'}
+        '404': {description: Account not found}
+        '409': {description: Account has history; all DB data retained}
+  /api/v1/admin/membership-plans/{id}:
+    parameters:
+    - in: path
+      name: id
+      required: true
+      schema: {type: string, format: uuid}
+    put:
+      summary: ACTIVE ADMIN updates an ACTIVE plan catalog entry
+      description: Future sales use new catalog values; existing paid periods/payment snapshots remain unchanged. Units are durationDays in the API.
+      security: [{bearerAuth: []}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MembershipPlanCreate'}
+      responses:
+        '200':
+          description: Updated plan DTO
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Plan'}
+        '400': {$ref: '#/components/responses/LifecycleValidation'}
+        '401': {$ref: '#/components/responses/LifecycleUnauthorized'}
+        '403': {$ref: '#/components/responses/LifecycleForbidden'}
+        '404': {description: Plan absent or no longer ACTIVE}
+    delete:
+      summary: Archive a used plan or physically delete an unused plan
+      description: Lock plan, then inspect all Membership/payment/paid-period/quote references. Never delete financial or booking history.
+      security: [{bearerAuth: []}]
+      responses:
+        '200':
+          description: Removal result, not204
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [result]
+                properties:
+                  result: {type: string, enum: [ARCHIVED, DELETED]}
+        '401': {$ref: '#/components/responses/LifecycleUnauthorized'}
+        '403': {$ref: '#/components/responses/LifecycleForbidden'}
+        '404': {description: Plan absent or no longer ACTIVE}
+  /api/v1/kiosk/members/{memberId}/scan:
+    post:
+      summary: Local unverified kiosk test only; never real-door admission
+      security: [{checkinKioskToken: []}]
+      description: Disabled by default. A loopback-only service credential is required; no public JWT can claim a match. memberId is a Member/PT profile UUID, not users.id. Transaction locks Member then Membership, rereads account/paid coverage and gets Clock after waits; PT locks its profile and checks ACTIVE account. Every replay rechecks eligibility. Dedupe window30minutes is independent of camera cooldown. Liveness NOT_PERFORMED and identity UNVERIFIED_KIOSK.
+      parameters:
+      - in: path
+        name: memberId
+        required: true
+        schema: {type: string, format: uuid}
+      - in: header
+        name: X-Kiosk-Token
+        required: true
+        schema: {type: string, minLength: 24}
+      - in: header
+        name: X-Request-Id
+        required: false
+        description: Client retains one UUID per capture. Omission remains compatible with legacy clients but creates a new request identity.
+        schema: {type: string, format: uuid}
+      responses:
+        '200':
+          description: Fresh decision; denied condition is membershipValid=false. Cache-Control no-store. An existing request does not create another attendance row.
+          headers:
+            X-Request-Id: {schema: {type: string, format: uuid}}
+            X-Checked-At: {schema: {type: string, format: date-time}}
+            X-Identity-Mode: {schema: {type: string, enum: [UNVERIFIED_KIOSK]}}
+            X-Request-Replayed: {schema: {type: boolean}}
+            X-Attendance-Created: {schema: {type: boolean}}
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [memberId, fullName, role, membershipValid]
+                properties:
+                  memberId: {type: string, format: uuid}
+                  fullName: {type: string}
+                  role: {type: string, enum: [MEMBER, PT]}
+                  membershipValid: {type: boolean}
+                  validUntil: {type: string, format: date, nullable: true}
+        '400': {$ref: '#/components/responses/LifecycleValidation'}
+        '401': {$ref: '#/components/responses/LifecycleUnauthorized'}
+        '404': {description: ERR_KIOSK_PROFILE_NOT_FOUND}
+        '409': {description: ERR_CHECKIN_REQUEST_REUSED for a different profile/payload}
+        '503': {description: ERR_KIOSK_SCHEMA_UNAVAILABLE; no approved V15 ledger}
   /api/v1/admin/members/{member}/face-enrollments:
     get:
       summary: Admin đọc hồ sơ và lịch sử enrollment theo Member UUID
@@ -1000,7 +1126,7 @@ paths:
         Không đổi tháng thành ngày; không tạo/sửa Member, membership, payment hoặc booking.
         Transaction kiểm lại ADMIN ACTIVE từ principal và INSERT/flush; không khóa Member/PT/slot/policy.
         Không có idempotency key; client không tự replay POST khi timeout/kết quả chưa rõ, GET đối chiếu nhưng không nhận diện bằng tên.
-        GET list/detail chỉ ACTIVE, không phải quản lý đầy đủ INACTIVE; update/status/delete chưa triển khai.
+        GET list/detail chỉ ACTIVE. PR10 thêm PUT gói ACTIVE; DELETE gói đã dùng chuyển INACTIVE, giữ lịch sử, gói chưa dùng mới xóa vật lý.
       security:
       - bearerAuth: []
       requestBody:

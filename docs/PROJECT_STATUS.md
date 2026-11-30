@@ -69,3 +69,17 @@ Final review đạt cho fresh Web Core demo: [PR #8](https://github.com/ThNhan31
 ## Local demo aliases — 25/11/2026
 
 Task hiện tại trên branch chore/local-demo-account-aliases, base main5259f51c967994c85dcd0ff54512d15ce0e52c9e (PR8 đã merge). Bảo trì đúng5 account tổng hợp ACTIVE của manual demo thành đuôi example.test; không sửa Java application/Flutter/migrations/default gates. Password hash đã được người vận hành đổi trong task trước được giữ nguyên. [Hướng dẫn](LOCAL_DEMO_ALIASES.md), [evidence mới](backend-handover/evidence/LOCAL_DEMO_ALIASES.md). Dịch vụ loopback giữ chạy cho người dùng, private credentials/authority/journal ngoài Git. Face admission off; targetUpgradeVerified=false. Source nhánh này chỉ helper/docs, không nhập research/Face hoặc các file generated/screenshot đang thay đổi ở checkout chạy demo. Kiểm tra mới: helper4passed, HTTPlogin5passed, WebUIlogin3passed; các nhóm tách riêng, không cộng vào full suite lịch sử. Đã review để commit/push nhánh riêng, chưa merge.
+
+## PR remediation checkpoint30/11/2026
+Branch repair/pr10-atomic-profile-checkin từ PR10 4d4a35a0f23a8e511f9b2e5227ca79d093e275ef; main1e6a831. Người dùng giao sửa/test/push cả đợt và merge khi đủ điều kiện bình thường; không bypass/auto-approve/repo setting. Đang tái hiện consistency DB/files và recheck kiosk sau khóa. Các process/data demo cũ, Face/research ngoài task được giữ nguyên. Chưa có test mới trong checkpoint này.
+
+
+## PR remediation30/11/2026 — checkpoint kiểm chứng
+
+Worktree riêng `repair/pr10-atomic-profile-checkin`, input PR10 4d4a35a / main1e6a831. Đã sửa atomic PT details bằng V15 additive/DB; kiosk dùng chung MemberAccessPolicy với F01 và recheck sau khóa/Clock mới; password change CAS. Không thay V1–V13, default Face/kiosk admission off. PR12 giữ PR riêng, đã push bổ sung 0ca348d (remote SHA khớp); không lấy code nghiệp vụ PR10 vào PR dữ liệu.
+
+Thực chạy: Maven503passed0failed/errors288skipped (28 test PostgreSQL mới trong tổng503, không full DB mọi profile); Flutter Member116/PT76/Admin165/kiosk20 passed, analyze/build đạt. Face protocol/tooling101passed, không camera/model accuracy/PAD. PR12 Node15passed và helper chạy thật qua1206HTTP requests trên resource mới:70account,50Membership,120slot,40Booking,9renewals,55paidperiods; COMPLETE replay không cộng dữ liệu. UI compact gốc + HTTP/DB đạt cho login3role, plan create, PT edit, M04/reload và Booking/cancel/rebook/renewal. Raw logs/credential/OTP/manifest private ngoài Git.
+
+PR10 fixture cleanup exact1689rows,10schemas/scopes, chạy2lần; row ngoài ledger giữ, volume giữ; process/DB test đã dừng đúng authority. Portable current core-demo V15 đã đạt Provision/Build/PrepareDemo/Serve8smoke checks/Cleanup12checks/Stop; chỉ tài nguyên mới, giữ volumes. Chưa merge: GitHub protected main/BLOCKED, API protection403 do connector không có capability quản trị; chưa biết chính xác approval/rule nào, không tự suy đoán hoặc bypass. Browser tool approval timeout; không đọc credential Git để gọi API.
+
+Source sửa PR10 đã commit6da44690ede5ba6b6fc53384e77c63429ed94a93; evidence gắn source blobs. Đang publish docs/PR10 và disposition PR3/6/7; không chạy lại unchanged suites chỉ để commit. Không xóa/đóng nhánh cũ, không thay DB chung/SMTP thật/Face untracked. [Input review](backend-handover/evidence/PR_REVIEW_20261130.md), [báo cáo đợt sửa](backend-handover/evidence/PR_BATCH_20261130.md).

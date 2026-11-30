@@ -48,7 +48,7 @@ powershell.exe -ExecutionPolicy Bypass -File $runner -Action ServeBackend -JavaH
 foreach ($app in 'member','pt','ad') {
   Push-Location "frontend/fitcenter_$app"
   flutter pub get
-  flutter build web --no-web-resources-cdn --dart-define=API_BASE_URL=http://localhost:18086/api/v1 --dart-define=KEEP_SESSION_ON_RELOAD=true
+  flutter build web --no-web-resources-cdn --dart-define=API_BASE_URL=http://localhost:18086/api/v1
   Pop-Location
 }
 ```
@@ -69,15 +69,17 @@ node frontend/serve-booking-web.mjs ad
 
 Mở bằng `localhost`, không dùng `127.0.0.1`.
 
-## Gửi OTP qua mail thật
+## Mail cho demo
 
-Đặt trước khi chạy backend, không ghi vào file trong repo: `FITCENTER_MAIL_SMTP_ENABLED=true`, `FITCENTER_SMTP_USER`, `FITCENTER_SMTP_APP_PASSWORD` (Gmail App Password).
+Dùng mail sink loopback và địa chỉ tổng hợp `@example.invalid` theo [setup](docs/INTEGRATION_SETUP.md). Không bật SMTP thật trong lượt chạy tự động. Adapter SMTP ngoài máy có cấu hình riêng qua env nhưng chưa được nghiệm thu production trong phạm vi này.
 
 ## Lưu ý
 
 - Thanh toán là **giả lập** (FitBank và mã QR không có thật).
 - Check-in khuôn mặt mặc định **tắt** và chưa chống được ảnh giả.
-- Số điện thoại và giới tính của PT lưu trong thư mục `.fitcenter` của người dùng, không nằm trong database.
-- Các bước trên chưa được chạy thử trên máy mới. Gặp lỗi, xem [hướng dẫn chi tiết](docs/INTEGRATION_SETUP.md).
+- Số điện thoại và giới tính PT ghi nguyên tử vào DB qua V15. File cũ chỉ là nguồn import đọc-only; không ghi file từ transaction.
+- Các kiểm thử dùng resource/credential mới và cache công cụ, không phải cold install. Gặp lỗi, xem [hướng dẫn chi tiết](docs/INTEGRATION_SETUP.md).
 
 Tài liệu khác: [trạng thái](docs/PROJECT_STATUS.md) · [quyết định](docs/DECISIONS.md) · [API](docs/backend-handover/05_API_DOCUMENTATION.md)
+
+Current PR remediation/test setup: [PR10 guarded quickstart](docs/PR10_REMEDIATION.md). Session remains memory-only in the supported build. Real SMTP is outside this automated test scope; use the loopback synthetic mail sink.
