@@ -1,8 +1,8 @@
 {
-  "sourceCommit": "6da44690ede5ba6b6fc53384e77c63429ed94a93",
+  "sourceCommit": "e3373eb36516ca224a73b851272e3fb3bcb08daf",
   "inputPr10": "4d4a35a0f23a8e511f9b2e5227ca79d093e275ef",
   "mainBase": "1e6a8310a208bc5aac9fdc300af78830cda3ae02",
-  "sourceBlobCount": 608,
+  "sourceBlobCount": 611,
   "sourceBlobs": {
     ".gitattributes": {
       "gitBlob": "399b9376d29e21bd8abaf94cf929a1ed44201849",
@@ -63,6 +63,11 @@
       "gitBlob": "93b19d64b242cf9c7a642db09ae4f56858182006",
       "gitSha256": "4486d2c3e3e841ef0b32f8674d19dbd838095297aa9417607f7bd7fd4366ca75",
       "workingSha256": "39d60119a123a9ddc486b2879ab927b564d84d8694a6cdadcbf88dd638be7172"
+    },
+    "backend/scripts/Seed-DemoData.ps1": {
+      "gitBlob": "4114141ed7b978518002f87b3a830ad6277a4315",
+      "gitSha256": "25768d82c0061c84ab9184a864659157f53eb11f79c89fd55040d265d8daf7e2",
+      "workingSha256": "f08d6221ed9bcc662d3c8fb477f69c3ae4d1b86c961db1014df5c0c786f73826"
     },
     "backend/scripts/Set-LocalDemoAliases.ps1": {
       "gitBlob": "366e7b36e7c7c0e5bcc4d6122fcb4f7687460ade",
@@ -198,6 +203,16 @@
       "gitBlob": "0bb8ee5f84714522d9c9b2bc0dfc06c9a99078ab",
       "gitSha256": "6237c47786dff86155ecee91ef6e5a281f05c6ba17fae1fb7faa67e5b5502899",
       "workingSha256": "1febd54a28550977ec2ec80ad4c195db1687897eaad61788eacfb51bd7475ffe"
+    },
+    "backend/scripts/seed-demo-data.mjs": {
+      "gitBlob": "9463bb51b28356ce8f336069f929608b74d01b31",
+      "gitSha256": "aa6ea490123f1b6232427992061903acf54f1978ae5011b8407c5176c0fcb4fd",
+      "workingSha256": "95f7cf1acb00bc2db4a09d3b4f5677f4668c68740e3720eda66e51fd1918218c"
+    },
+    "backend/scripts/seed-demo-data.test.mjs": {
+      "gitBlob": "bad296dc8f3367710d6e79c2e04af1719418508d",
+      "gitSha256": "4ed6e6fd24fe1732cd4f14251bb3a74c67160d6352fd6939bda960debdbdc078",
+      "workingSha256": "58085ce3bba0e47a7513f3b31071259ffd9bad2bd1b3758086ded6a11d98a746"
     },
     "backend/scripts/start-local.ps1": {
       "gitBlob": "d1ffba7e620c6025ae327dbd35d0daacb56d0d48",
@@ -3635,5 +3650,23 @@
       "backend/scripts/seed-demo-data.test.mjs": "4ed6e6fd24fe1732cd4f14251bb3a74c67160d6352fd6939bda960debdbdc078",
       "backend/scripts/Seed-DemoData.ps1": "25768d82c0061c84ab9184a864659157f53eb11f79c89fd55040d265d8daf7e2"
     }
+  },
+  "backendFlutterSourceCommit": "6da44690ede5ba6b6fc53384e77c63429ed94a93",
+  "dependencyMerge": {
+    "head": "e3373eb36516ca224a73b851272e3fb3bcb08daf",
+    "datasetParent": "0ca348d28013cd2524564bf815653da6f4625edc",
+    "coreParent": "3bd5cbc",
+    "sourceBlobsUnchanged": true,
+    "conflictsResolved": [
+      "README.md",
+      "docs/PROJECT_STATUS.md"
+    ],
+    "combinedNodeTests": {
+      "guard": 32,
+      "data": 15,
+      "failed": 0,
+      "skipped": 0
+    },
+    "notMainMerge": true
   }
 }
