@@ -95,12 +95,23 @@ function fixture({fault, policy = DEFAULT_POLICY} = {}) {
     options: {api, state, admin, password, takeOtp: async () => '123456', save: async () => {saves++;}, now: () => NOW}};
 }
 
-test('dataset contains exactly 20 PT and 50 distinct synthetic Member emails and marked names', () => {
+test('dataset contains exactly 20 PT and 50 distinct synthetic Member emails and natural display names', () => {
   const spec = dataset('aabbccdd'), people = [...spec.pts, ...spec.members];
   assert.equal(spec.pts.length, 20); assert.equal(spec.members.length, 50);
   assert.equal(new Set(people.map(p => p.email)).size, 70);
-  assert(people.every(p => p.email.endsWith('@example.invalid') && p.fullName.startsWith('[DEMO')));
+  assert(people.every(p => p.email.endsWith('@example.invalid') && p.fullName.trim().length > 0 && !/demo|\[|\]/iu.test(p.fullName)));
   assert.throws(() => dataset('unsafe/value'));
+});
+
+test('natural names are unique across both roles without DEMO prefixes and exclude the rejected name', () => {
+  const spec = dataset('aabbccdd');
+  const people = [...spec.pts, ...spec.members];
+  const names = people.map(p => p.fullName.replace(/^\[DEMO (?:PT|HV) \d+\] /u, '').normalize('NFC').toLocaleLowerCase('vi'));
+  assert.equal(new Set(names).size, 70);
+  assert(names.every(name => !name.includes('thảo vy')));
+  const second = dataset('eeff0011');
+  assert.deepEqual([...second.pts, ...second.members].map(p => p.fullName), people.map(p => p.fullName));
+  assert(people.every((p, i) => p.email !== [...second.pts, ...second.members][i].email));
 });
 
 test('schedule crosses month/year and leap day with Vietnam 09:00/16:00 and legal notice/cancel boundaries', () => {

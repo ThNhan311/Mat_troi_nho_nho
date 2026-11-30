@@ -1,6 +1,6 @@
 # Dữ liệu sẵn cho buổi bảo vệ FitCenter
 
-Chạy một lần trước buổi báo cáo để có **20 PT và 50 hội viên đăng nhập được**, gói tập, lịch rảnh và lịch đặt. Bộ dữ liệu dùng tên có nhãn `[DEMO]`, email tổng hợp `@example.invalid` và ngày tính theo lúc chạy. Công cụ gọi các API hiện có; không sửa UI, Java nghiệp vụ, migration hoặc Flyway history.
+Chạy một lần trước buổi báo cáo để có **20 PT và 50 hội viên đăng nhập được**, gói tập, lịch rảnh và lịch đặt. Tên hiển thị là 70 họ tên khác nhau giữa hai nhóm, không gắn nhãn DEMO; dữ liệu vẫn là tổng hợp, dùng email `@example.invalid` và ngày tính theo lúc chạy. Công cụ gọi các API hiện có; không sửa UI, Java nghiệp vụ, migration hoặc Flyway history.
 
 ## Dữ liệu được tạo
 

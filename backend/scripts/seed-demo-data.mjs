@@ -18,18 +18,34 @@ export const EXPECTED = Object.freeze({pts: 20, members: 50, plans: 3, membershi
 export const DEFAULT_POLICY = Object.freeze({maxAdvanceDays: 14, minNoticeHours: 2,
   cancelDeadlineHours: 4, maxFutureBookings: 5});
 
-const surnames = ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Vũ', 'Đặng', 'Bùi', 'Đỗ', 'Hồ'];
-const givenNames = ['Minh Anh', 'Quốc Huy', 'Ngọc Linh', 'Gia Bảo', 'Thanh Hà',
-  'Đức Long', 'Thảo Vy', 'Tuấn Kiệt', 'Khánh Chi', 'Hoài Nam'];
+// Distinct natural names across roles; fixture identity stays in email, UUID and private ledger.
+const trainerNames = [
+  'Nguyễn Quốc Hùng', 'Trần Đức Anh', 'Lê Minh Quân', 'Phạm Tuấn Phong', 'Hoàng Gia Huy',
+  'Vũ Thành Đạt', 'Đặng Hải Đăng', 'Bùi Anh Tuấn', 'Đỗ Trung Kiên', 'Hồ Đức Duy',
+  'Phan Nhật Minh', 'Võ Hoàng Long', 'Ngô Hữu Phước', 'Dương Mạnh Hùng', 'Lý Quang Vinh',
+  'Mai Quốc Bảo', 'Đinh Tiến Dũng', 'Cao Minh Khang', 'Lâm Tuấn Anh', 'Tạ Đức Thành',
+];
+const memberNames = [
+  'Nguyễn Lan Anh', 'Trần Ngọc Mai', 'Lê Hải Nam', 'Phạm Thu Hà', 'Hoàng Minh Châu',
+  'Vũ Bảo Ngọc', 'Đặng Gia Linh', 'Bùi Khánh Hòa', 'Đỗ Phương Anh', 'Hồ Đức Khải',
+  'Phan Mỹ Linh', 'Võ Thành Công', 'Ngô Quỳnh Anh', 'Dương Nhật Hào', 'Lý Thanh Trúc',
+  'Mai Ngọc Hân', 'Đinh Quang Huy', 'Cao Bảo Trâm', 'Lâm Minh Tâm', 'Tạ Hải Yến',
+  'Nguyễn Anh Khoa', 'Trần Thanh Lam', 'Lê Quốc Việt', 'Phạm Hồng Nhung', 'Hoàng Đức Lâm',
+  'Vũ Tú Anh', 'Đặng Minh Hiếu', 'Bùi Ngọc Diệp', 'Đỗ Khánh Linh', 'Hồ Gia Phúc',
+  'Phan Thanh Tùng', 'Võ Minh Thư', 'Ngô Hải Anh', 'Dương Hoài An', 'Lý Đức Thịnh',
+  'Mai Phương Linh', 'Đinh Nhật Tân', 'Cao Ngọc Ánh', 'Lâm Gia Khánh', 'Tạ Thanh Hằng',
+  'Nguyễn Trung Hiếu', 'Trần Bảo An', 'Lê Ngọc Dung', 'Phạm Quốc Cường', 'Hoàng Mai Chi',
+  'Vũ Anh Dũng', 'Đặng Hồng Anh', 'Bùi Đức Trí', 'Đỗ Minh Ngọc', 'Hồ Quang Tú',
+];
 
 export function dataset(scope) {
   assert.match(scope, /^[a-f0-9]{8}$/);
-  const people = (role, count) => Array.from({length: count}, (_, i) => ({
+  const people = (role, names) => names.map((name, i) => ({
     role, index: i + 1,
     email: `${role === 'PT' ? 'pt' : 'member'}${String(i + 1).padStart(2, '0')}.${scope}@example.invalid`,
-    fullName: `[DEMO ${role === 'PT' ? 'PT' : 'HV'} ${String(i + 1).padStart(2, '0')}] ${surnames[i % 10]} ${givenNames[(i * 3 + Math.floor(i / 10)) % 10]}`,
+    fullName: name,
   }));
-  return {scope, pts: people('PT', 20), members: people('MEMBER', 50), plans: [
+  return {scope, pts: people('PT', trainerNames), members: people('MEMBER', memberNames), plans: [
     {name: `[DEMO ${scope}] Khởi động 30 ngày`, durationDays: 30, price: 300000},
     {name: `[DEMO ${scope}] Đồng hành 90 ngày`, durationDays: 90, price: 750000},
     {name: `[DEMO ${scope}] Bền bỉ 180 ngày`, durationDays: 180, price: 1200000},

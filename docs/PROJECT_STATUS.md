@@ -1,5 +1,9 @@
 # FitCenter — trạng thái tiếp tục
 
+## Điều chỉnh tên dữ liệu trình diễn — 30/11/2026
+
+Theo yêu cầu người dùng: hai nhóm PT/Member dùng 70 họ tên tự nhiên khác nhau, bỏ tên đã được yêu cầu loại và bỏ nhãn DEMO khỏi tên hiển thị. Đã sửa generator và thêm kiểm tra tên duy nhất không dựa vào tiền tố; 11 Node tests đạt. Bản local đang chạy đã cập nhật đúng 20 PT/50 Member qua API Admin của PR10, đồng bộ ledger và file tài khoản private. So sánh cả 28 bảng xác nhận chỉ full_name/updated_at của 70 profile cùng audit ACCOUNT_UPDATED tương ứng được đổi; UUID, email, password, Membership/payment/period/slot/Booking giữ nguyên. Không chạy lại seed, không tạo tài khoản mới hoặc sửa migration. Bằng chứng cập nhật nằm tại [DEMO_DATA](backend-handover/evidence/DEMO_DATA.md).
+
 ## Dữ liệu buổi bảo vệ — 29/11/2026
 
 Task trên nhánh `codex/demo-seed-20pt-50members`, base main `1e6a8310a208bc5aac9fdc300af78830cda3ae02`. Đã chuẩn bị helper nạp dữ liệu qua API: 20 PT + 50 Member ACTIVE qua OTP/password thật của mail sink loopback; 3 plan, 50 initial Membership/COUNTER receipts, 120 slot, 30 Booking CONFIRMED, 10 CANCELLED, 9 renewal simulator payments, 55 paid periods. Không đổi UI/Java nghiệp vụ/migration/default gates; không nạp vào database manual demo cũ. Các thay đổi UI chưa commit ở checkout chạy demo được để nguyên; task làm ở worktree riêng.

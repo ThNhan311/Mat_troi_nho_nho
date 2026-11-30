@@ -1,5 +1,20 @@
 # Kiểm chứng dữ liệu buổi bảo vệ ngày 29/11/2026
 
+## Cập nhật tên hiển thị ngày 30/11/2026
+
+Generator trước dùng chung công thức sinh tên cho PT/Member nên trùng tên tự nhiên giữa hai vai trò. Đã thay bằng hai danh sách, tổng cộng 70 họ tên khác nhau; loại tên người dùng không muốn và bỏ nhãn DEMO khỏi tên hiển thị. Email tổng hợp, UUID và private registry vẫn xác định fixture; dữ liệu không trở thành dữ liệu người thật chỉ vì bỏ nhãn.
+
+Kiểm tra mới: **11 Node tests passed, 0 failed/skipped**. Bổ sung regression kiểm tên tự nhiên duy nhất trên cả hai vai trò, không chứa tiền tố DEMO, không có tên bị loại, và giữ tên ổn định khi đổi scope email.
+
+Đã cập nhật 20 PT + 50 Member trong scope local đang chạy bằng `PATCH /api/v1/admin/accounts/{userId}` của bản tích hợp PR10; không đưa API cập nhật này thành dependency của generator PR11. Hai lượt sửa theo yêu cầu kế tiếp nhau (tách tên rồi bỏ nhãn) đều kiểm đúng User/profile UUID và email trước khi PATCH, có checkpoint private. Mỗi lượt đối chiếu cả 28 bảng: chỉ bỏ qua full_name/updated_at của đúng profile được sửa và đúng 70 audit mới của Admin cho 70 tài khoản đó. Hash các trường/bảng còn lại giữ nguyên; audit lịch sử giữ nguyên. Ledger và hai file bàn giao private đã đồng bộ tên. Không reset/nạp lại dữ liệu hoặc thay credential/lịch/gói.
+
+SHA256 nguồn sau cập nhật tên:
+
+- `backend/scripts/seed-demo-data.mjs`: `63ca5e787441ef9fd26699cb4b5061cf88bfd5472e775d3a91e269ecbd4b6e1e`
+- `backend/scripts/seed-demo-data.test.mjs`: `f2db88fe4edda34fbd403d0d41287bc9b3d91ddd91a00dbc60fee5ffe756b595`
+
+Các số liệu và bảng SHA256 trong phần dưới là **lượt lịch sử 29/11 trước khi sửa tên**; không gọi đó là kết quả nạp mới của ngày 30/11. Thay đổi lần này không cần build lại Java/Flutter hoặc khởi động lại backend; giao diện đọc tên mới khi tải lại dữ liệu.
+
 Base main: `1e6a8310a208bc5aac9fdc300af78830cda3ae02`. Nhánh `codex/demo-seed-20pt-50members`; [hướng dẫn nạp](../../DEMO_DATA.md). Đây là evidence mới cho helper seed, không tái sử dụng số test toàn hệ thống từ các lượt Core trước.
 
 ## Phạm vi và nguồn
