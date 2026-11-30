@@ -74,7 +74,9 @@ try{
    if($base.Count -ne 6 -or @(Compare-Object ($expected|Sort-Object) (@($base.Name)|Sort-Object)).Count){throw 'Jar must package only V1-V6 in default location'}
    $extra=@($archive.Entries|Where-Object { $_.FullName -like 'BOOT-INF/classes/db/activation-rehearsal/V8__*.sql' -or $_.FullName -like 'BOOT-INF/classes/db/membership-rehearsal/V9__*.sql' -or $_.FullName -like 'BOOT-INF/classes/db/member-activation-rehearsal/V10__*.sql' -or $_.FullName -like 'BOOT-INF/classes/db/renewal-rehearsal/V11__*.sql' -or $_.FullName -like 'BOOT-INF/classes/db/checkin-rehearsal/V12__*.sql' -or $_.FullName -like 'BOOT-INF/classes/db/enrollment-rehearsal/V13__*.sql' })
    if($extra.Count -ne 6){throw 'Jar must package exact separate V8,V9,V10,V11,V12,V13 rehearsal migrations'}
-   foreach($entry in @($base)+@($extra)){
+   $profileExtra=@($archive.Entries|Where-Object FullName -eq 'BOOT-INF/classes/db/profile-rehearsal/V15__transactional_trainer_details_and_kiosk_requests.sql')
+   if($profileExtra.Count -ne 1){throw 'Expected exact additive profile migration'}
+   foreach($entry in @($base)+@($extra)+@($profileExtra)){
     $relative=$entry.FullName.Substring('BOOT-INF/classes/db/'.Length)
     $source=if($relative.StartsWith('migration/')){Join-Path $repo ('database/migrations/'+$entry.Name)}else{Join-Path $repo ('database/'+$relative)}
     $stream=$entry.Open();$digest=[Security.Cryptography.SHA256]::Create()

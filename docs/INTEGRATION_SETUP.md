@@ -1,6 +1,6 @@
 # Portable Core setup và demo tích hợp — Windows
 
-[Repository overview](../README.md), [trạng thái](PROJECT_STATUS.md), [quyết định](DECISIONS.md). Đây là **fresh demo/dev Web Core trên DB test riêng**, không production deployment. Chuỗi V1–V6,V8–V13 được ghim nguyên bytes; số version không liên tục hợp lệ. V7 legacy, V14 và compatibility callback **không** thuộc fresh path. [Fresh manifest](../database/core-demo-candidate.json) pin exact [SQL inventory](../database/enrollment-integration-candidate.json); cờ releaseReady=false trong inventory lịch sử không phải kết luận fresh demo thất bại. `targetUpgradeVerified=false`: chưa có DB cũ thực tế được nâng cấp. [Upgrade riêng](DB01_UPGRADE.md). [R01 snapshot](backend-handover/evidence/R01_MAIN_INTEGRATION_READINESS.md) ghi các lỗi trước R02.
+[Repository overview](../README.md), [trạng thái](PROJECT_STATUS.md), [quyết định](DECISIONS.md). Đây là **fresh demo/dev Web Core trên DB test riêng**, không production deployment. Chuỗi V1–V6,V8–V13,V15 được ghim nguyên bytes; số version không liên tục hợp lệ. V7 legacy, V14 và compatibility callback **không** thuộc fresh path. [Fresh manifest](../database/core-demo-candidate.json) pin exact [SQL inventory](../database/enrollment-integration-candidate.json); cờ releaseReady=false trong inventory lịch sử không phải kết luận fresh demo thất bại. `targetUpgradeVerified=false`: chưa có DB cũ thực tế được nâng cấp. [Upgrade riêng](DB01_UPGRADE.md). [R01 snapshot](backend-handover/evidence/R01_MAIN_INTEGRATION_READINESS.md) ghi các lỗi trước R02.
 
 ## Công cụ và cấu hình máy đích
 
@@ -115,7 +115,7 @@ Chỉ UUID có ledger, không truncate/broad delete/drop/clean/repair. Giữ nam
 
 ## Fresh install và upgrade
 
-Fresh demo/dev dùng **resource/pair mới**, profile core-demo và exact12SQL theo trên. V1–V6 giữ default legacy path; V8–V13 được opt-in bằng runner guarded. Không apply V7, V14 hoặc callback DB01 trên DB fresh; không tạo V7 rỗng để lấp số. Schema V12/V13 hiện diện không bật Face. Account OTP/mail sink, M03 và renewal/Admin simulator được bật rõ ràng trong core-demo, không trong default profile.
+Fresh demo/dev dùng **resource/pair mới**, profile core-demo và exact13SQL theo trên. V1–V6 giữ default legacy path; V8–V13 được opt-in bằng runner guarded. Không apply V7, V14 hoặc callback DB01 trên DB fresh; không tạo V7 rỗng để lấp số. Schema V12/V13 hiện diện không bật Face. Account OTP/mail sink, M03 và renewal/Admin simulator được bật rõ ràng trong core-demo, không trong default profile.
 
 DB hiện hữu là **đường khác**: [inventory read-only](DB_INVENTORY.md), [phân loại và upgrade DB01](DB01_UPGRADE.md). Chỉ inventory tài nguyên có full authority/manifest và đích được xác định. DB chưa V7 không được thêm V7 destructive. DB đã V7 cần compatibility có nguồn trước V9/V11, rồi V14 upgrade-only. Missing provenance/refund/conflict phải dừng và báo; không dựng lịch sử từ plan hôm nay. Không sửa applied bytes/history, clean/repair/out-of-order/renumber. Chưa có đích DB cũ thực tế: targetUpgradeVerified=false; không chặn nghiệm thu fresh demo hoặc đồng nghĩa mọi DB đều tương thích.
 
@@ -128,3 +128,8 @@ Current candidate evidence: [Core main candidate](backend-handover/evidence/CORE
 ## Tài khoản dễ nhập cho manual demo
 
 Sau khi fixture riêng đã có đủ năm account ACTIVE, dùng [helper alias local](LOCAL_DEMO_ALIASES.md) để đổi sang đuôi example.test mà không thay UUID, password hash hoặc dữ liệu nghiệp vụ. Credentials/handoff luôn ngoài Git; không sửa validation ứng dụng.
+
+
+## PR10 review hiện hành
+
+V15 additive bổ sung hồ sơ PT và ledger kiosk; không thay bytes V1–V13, không dùng V7/V14. [Quickstart và suite selection mới](PR10_REMEDIATION.md), [evidence hiện hành](backend-handover/evidence/PR10_REMEDIATION_20261130.md). Full UI harness PR8 trong lệnh `verify-core-integration.mjs --combined` ở trên là evidence lịch sử tại f0cb793, không chạy nguyên selector đó trên UI PR10. Dùng harness PR10 cho nguồn mới. Các runner profile lịch sử vẫn dùng history/location riêng đã pin; V15 không được tự thêm vào mọi profile cũ. Session demo được hỗ trợ vẫn chỉ memory.

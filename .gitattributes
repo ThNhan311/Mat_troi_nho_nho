@@ -14,3 +14,5 @@
 /database/checkin-rehearsal/V12__checkin_request_ledger.sql text eol=lf
 
 /database/enrollment-rehearsal/V13__face_enrollment_lifecycle.sql text eol=lf
+
+/database/profile-rehearsal/V15__transactional_trainer_details_and_kiosk_requests.sql text eol=crlf

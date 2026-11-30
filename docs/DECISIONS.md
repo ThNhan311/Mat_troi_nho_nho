@@ -88,3 +88,12 @@ Theo task người dùng: giải quyết xung đột V7 trên DB test, chưa DB 
 Người dùng toàn quyền: membership_paid_periods là nguồn kỳ cấp quyền duy nhất; M03 COUNTER/receipt/snapshots giữ nguyên. Fresh demo/dev V1–V6,V8–V13, không V7 rỗng/destructive, không V14/callback legacy không cần thiết. Version gap hợp lệ; không đổi bytes/checksum/version đã công bố, history/out-of-order/repair/clean. DB cũ đã V7 dùng compatibility có nguồn trước dependency rồi V14; missing provenance/refund/conflict báo rõ. Không có đích DB cũ thực tế thì targetUpgradeVerified=false, không chặn fresh demo. [Setup](INTEGRATION_SETUP.md), [upgrade](DB01_UPGRADE.md).
 
 Core-demo là profile private guarded riêng; OTP/mail sink, quầy, renewal/Admin simulator bật rõ; Face check-in/enrollment/remote service tắt. Face accuracy/PAD/camera-to-admission người thật tiếp tục hoãn. M04 summary dùng đúng period plan UUID/live catalog name khi snapshot thiếu; history không dựng snapshot. Được commit/push ứng viên và draft PR main sau review/tests; chưa merge/deploy hoặc sửa DB chung. Các snapshot chờ Duy/gap7 release blockers ở trên không còn áp dụng cho fresh demo.
+
+
+## PR review30/11 — transactional profile và check-in
+
+Theo quyền xử lý PR của người dùng: V15 additive nằm ở location riêng, giữ nguyên V1–V13; fresh Core thêm đúng V15, không V7/V14/callback. PT phone/gender chuyển sang `trainer_details` cùng transaction User/profile/audit. File cũ là nguồn import chỉ đọc; khi row DB tồn tại, DB là nguồn chuẩn (kể cả giá trị null). Không tuyên bố transaction DB bao phủ filesystem. Dừng writer cũ trước khi dùng đường mới; không sửa/di chuyển file Face/model.
+
+Kiosk local thử nghiệm dùng chung `MemberAccessPolicy` với F01: Member → Membership, re-read account/paid coverage và Clock sau chờ khóa; idempotency request trước business lock. PT dùng khóa profile và ACTIVE account. Request replay vẫn recheck và không tạo attendance mới. `UNVERIFIED_KIOSK`/NOT_PERFORMED không phải admission thật; kiosk/default Face tắt. Password change dùng compare-and-set hash để không đè reset vừa commit. Đây là lựa chọn nhất quán/kỹ thuật, không thay quy tắc Membership/Booking/payment.
+
+[Contract, rollout và giới hạn](PR10_REMEDIATION.md). Shared DB/production chưa áp V15; `targetUpgradeVerified=false`. Chưa có quyết định nghiệp vụ mới cần người dùng trả lời trong đợt này.

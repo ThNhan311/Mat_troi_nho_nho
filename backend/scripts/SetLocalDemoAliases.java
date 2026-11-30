@@ -46,7 +46,7 @@ class SetLocalDemoAliases {
                 try (var s = connection.createStatement(); var rows = s.executeQuery(
                         "SELECT string_agg(version,',' ORDER BY installed_rank) FROM flyway_schema_history WHERE success")) {
                     rows.next();
-                    if (!"1,2,3,4,5,6,8,9,10,11,12,13".equals(rows.getString(1)))
+                    if (!Set.of("1,2,3,4,5,6,8,9,10,11,12,13","1,2,3,4,5,6,8,9,10,11,12,13,15").contains(rows.getString(1)))
                         throw new IllegalStateException("Unexpected migration history");
                 }
                 var before = snapshot(connection);

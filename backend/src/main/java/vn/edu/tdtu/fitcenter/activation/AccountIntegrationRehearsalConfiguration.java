@@ -61,6 +61,7 @@ public class AccountIntegrationRehearsalConfiguration {
             if(Arrays.asList(env.getActiveProfiles()).contains("core-demo")) {
                 expected.add("classpath:db/checkin-rehearsal");
                 expected.add("classpath:db/enrollment-rehearsal");
+                expected.add("classpath:db/profile-rehearsal");
             }
             if (flyway.getConfiguration().isOutOfOrder() || !locations.equals(expected))
                 throw new IllegalStateException("Unexpected Flyway rehearsal locations/order");

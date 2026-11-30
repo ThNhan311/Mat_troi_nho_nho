@@ -15,12 +15,26 @@
     10,
     11,
     12,
-    13
+    13,
+    15
   ],
   "profile": "core-demo",
   "legacyV7Included": false,
   "compatibilityCallbackIncluded": false,
   "v14Included": false,
   "entitlementPeriodSource": "membership_paid_periods",
-  "targetUpgradeVerified": false
+  "targetUpgradeVerified": false,
+  "additionalMigrations": [
+    {
+      "version": 15,
+      "path": "database/profile-rehearsal/V15__transactional_trainer_details_and_kiosk_requests.sql",
+      "sha256": "5e29edbe3ede8c96ae4acbbad7cd1f845e16938cd1817f2b0df1867b5e3426a8",
+      "classification": "additive-profile-and-unverified-kiosk",
+      "dependsOn": [
+        1,
+        3
+      ],
+      "flywayChecksum": 1486407411
+    }
+  ]
 }
