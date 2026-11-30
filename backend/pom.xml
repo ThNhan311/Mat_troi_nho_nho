@@ -172,7 +172,8 @@
             </resource>
             <resource><directory>../database/enrollment-rehearsal</directory><targetPath>db/enrollment-rehearsal</targetPath><includes><include>V13__face_enrollment_lifecycle.sql</include></includes><filtering>false</filtering></resource>
 
-		</resources>
+		<resource><directory>../database/profile-rehearsal</directory><targetPath>db/profile-rehearsal</targetPath><includes><include>V15__transactional_trainer_details_and_kiosk_requests.sql</include></includes><filtering>false</filtering></resource>
+        </resources>
 
 		<plugins>
 			<plugin>

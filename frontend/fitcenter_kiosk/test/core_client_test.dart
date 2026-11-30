@@ -51,10 +51,22 @@ void main() {
   test('recognised member shows the name from the server', () async {
     final result = await service((r) async {
       expect(r.url.path, '/api/v1/kiosk/members/$member/scan');
+      expect(r.headers['X-Request-Id'], matches(RegExp(r'^[a-f0-9-]{36}$')));
       return card(true);
     }).checkIn(frames);
     expect(result.result, CheckInResult.success);
     expect(result.memberName, 'Lê An');
+  });
+
+  test('explicit request ID is retained and failed write is not replayed', () async {
+    var calls = 0;
+    final client = core((request) async {
+      calls++;
+      expect(request.headers['X-Request-Id'], member);
+      return http.Response('{}', 500);
+    });
+    await expectLater(client.scan(member, requestId: member), throwsA(isA<CoreException>()));
+    expect(calls, 1);
   });
 
   test('no valid membership is reported as such', () async {

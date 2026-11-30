@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:fitcenter_kiosk/features/kiosk/services/face_service_client.dart';
 import 'package:fitcenter_kiosk/features/kiosk/services/kiosk_checkin_service.dart';
+import 'package:fitcenter_kiosk/features/kiosk/services/core_client.dart';
 import 'package:fitcenter_kiosk/features/kiosk/services/kiosk_enrollment_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -160,9 +161,7 @@ void main() {
           (_) async => json({'outcome': 'SUCCESS', 'member_id': 'M001'}),
         ),
       );
-      final response = await ok.checkIn(frames);
-      expect(response.result, CheckInResult.success);
-      expect(response.memberName, 'M001');
+      await expectLater(ok.checkIn(frames), throwsA(isA<CoreException>()));
 
       for (final outcome in ['REJECTED', 'NO_FACE']) {
         final service = KioskCheckinService(

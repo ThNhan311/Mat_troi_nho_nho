@@ -1,3 +1,4 @@
+// Frozen pre-fix PR10 implementation, retained solely for fault reproduction.
 package vn.edu.tdtu.fitcenter.accountadmin;
 
 import java.io.IOException;
@@ -13,11 +14,11 @@ import java.util.UUID;
  * One value per trainer profile id, kept in a file outside Git because
  * personal_trainers has no column for it and the schema is not changed.
  */
-abstract class TrainerFile {
+final class LegacyTrainerFile {
     private final Path file;
     private Properties values = new Properties();
 
-    TrainerFile(Path file) {
+    LegacyTrainerFile(Path file) {
         this.file = file.toAbsolutePath();
         if (Files.exists(this.file)) {
             try (var in = Files.newInputStream(this.file)) {

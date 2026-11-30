@@ -17,6 +17,7 @@ public class CoreIntegrationDemo {
    var ds=new PGSimpleDataSource();ds.setURL("jdbc:postgresql://127.0.0.1:15441/fitcenter_account_"+args[1]+"_"+kind+"_test");ds.setUser("fitcenter_account_app");ds.setPassword(System.getenv("DB_PASSWORD"));AccountIntegrationRehearsalConfiguration.verify(ds,true);
    try(var c=ds.getConnection();var s=c.createStatement();var r=s.executeQuery("SELECT count(*) FROM pg_tables WHERE schemaname='public'")){r.next();if(r.getInt(1)!=0)throw new IllegalStateException("Need newly created DBs, never reset/clean existing data");}
    String[] locations=current?new String[]{"classpath:db/migration","classpath:db/activation-rehearsal","classpath:db/membership-rehearsal","classpath:db/member-activation-rehearsal","classpath:db/renewal-rehearsal","classpath:db/checkin-rehearsal","classpath:db/enrollment-rehearsal"}:new String[]{"classpath:db/migration","classpath:db/activation-rehearsal","classpath:db/membership-rehearsal","classpath:db/member-activation-rehearsal"};
+   if(fresh){var all=new ArrayList<String>(List.of(locations));all.add("classpath:db/profile-rehearsal");locations=all.toArray(String[]::new);}
    Flyway.configure().dataSource(ds).locations(locations).outOfOrder(false).cleanDisabled(true).load().migrate();
    if(kind.equals("history"))history=ds;
   }

@@ -21,12 +21,13 @@ public final class CheckinService {
     private final Clock clock;
     private final FaceVerificationAdapter adapter;
     private final MembershipPeriodService periods;
+    private final MemberAccessPolicy accessPolicy;
     private final TransactionTemplate write,read;
     private record Eligibility(Instant checkedAt,String denial) {}
 
     public CheckinService(JdbcTemplate jdbc,ObjectMapper json,Clock clock,FaceVerificationAdapter adapter,
             MembershipPeriodService periods,PlatformTransactionManager manager) {
-        this.jdbc=jdbc;this.json=json;this.clock=clock;this.adapter=adapter;this.periods=periods;
+        this.jdbc=jdbc;this.json=json;this.clock=clock;this.adapter=adapter;this.periods=periods;this.accessPolicy=new MemberAccessPolicy(jdbc,periods);
         write=new TransactionTemplate(manager);write.setIsolationLevel(TransactionDefinition.ISOLATION_READ_COMMITTED);write.setTimeout(10);
         read=new TransactionTemplate(manager);read.setReadOnly(true);read.setIsolationLevel(TransactionDefinition.ISOLATION_REPEATABLE_READ);read.setTimeout(10);
     }
@@ -52,22 +53,12 @@ public final class CheckinService {
     }
     /** All business row locks are Member -> Membership -> FacialProfile; no User row lock. */
     private Eligibility eligibility(UUID member,UUID profile) {
-        var members=jdbc.queryForList("SELECT user_id FROM members WHERE id=? FOR NO KEY UPDATE",member);
-        if(members.isEmpty())return new Eligibility(now(),"UNKNOWN_IDENTITY");
-        var memberships=jdbc.queryForList("SELECT id,start_date,expiry_date,status FROM memberships WHERE member_id=? AND status<>'CANCELLED' ORDER BY id FOR UPDATE",member);
+        var memberRows=accessPolicy.lock(member);
+        if(memberRows==null)return new Eligibility(now(),"UNKNOWN_IDENTITY");
         var profiles=jdbc.queryForList("SELECT status FROM facial_profiles WHERE id=? AND member_id=? FOR SHARE",profile,member);
-        var users=jdbc.queryForList("SELECT status,role FROM users WHERE id=?",members.getFirst().get("user_id"));
-        // Read the decision time only after every wait above has completed.
-        Instant now=now();LocalDate today=LocalDate.ofInstant(now,BUSINESS_ZONE);
-        if(profiles.isEmpty()||!"ACTIVE".equals(profiles.getFirst().get("status")))return new Eligibility(now,"FACE_PROFILE_INACTIVE");
-        if(users.size()!=1||!"MEMBER".equals(users.getFirst().get("role"))||!"ACTIVE".equals(users.getFirst().get("status")))return new Eligibility(now,"ACCOUNT_INACTIVE");
-        for(var m:memberships) {
-            LocalDate start=date(m.get("start_date")),end=date(m.get("expiry_date"));
-            if(!"ACTIVE".equals(m.get("status"))||start==null||end==null||today.isBefore(start)||today.isAfter(end))continue;
-            if(periods.enabled()&&periods.covered((UUID)m.get("id"),today,today))return new Eligibility(now,null);
-            return new Eligibility(now,"PAID_COVERAGE_MISSING");
-        }
-        return new Eligibility(now,"MEMBERSHIP_INACTIVE");
+        Instant checkedAt=now();
+        if(profiles.isEmpty()||!"ACTIVE".equals(profiles.getFirst().get("status")))return new Eligibility(checkedAt,"FACE_PROFILE_INACTIVE");
+        return new Eligibility(checkedAt,accessPolicy.evaluate(memberRows,checkedAt).reason());
     }
     public Map<String,Object> checkin(String kiosk,CheckinRequest request) {
         adapter.requireEnabled();String fingerprint=hash("F01-v1|"+kiosk+"|"+request.captureRef());

@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 // Loopback-only static server for the three built demo apps; never serves the fixture folder.
 const role = process.argv[2];
 if (!['member', 'pt', 'ad'].includes(role)) throw new Error('Choose member, pt or ad');
-const port = role === 'member' ? 3000 : role === 'pt' ? 3001 : 3002;
+const port = Number(process.env.FITCENTER_WEB_PORT ?? (role === 'member' ? 3000 : role === 'pt' ? 3001 : 3002));
+if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error('Invalid loopback Web port');
 const root = resolve(dirname(fileURLToPath(import.meta.url)), 'fitcenter_' + role, 'build/web');
 await verifyLocalWebBuild(root);
 const mime = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript', '.json': 'application/json',

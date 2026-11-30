@@ -13,7 +13,7 @@ $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $private=Assert-PrivateRehearsalDirectory $PrivateDirectory
 $baseline=Join-Path $private 'baseline'
-# Current manifest is exact V1-V6,V8-V13; unknown SQL is always a failure.
+# Current manifest is exact V1-V6,V8-V13 plus approved V15; unknown SQL is always a failure.
 & node (Join-Path $PSScriptRoot 'core-demo-inventory.mjs');if($LASTEXITCODE){throw 'Current frozen candidate failed verification'}
 $java=Join-Path $JavaHome 'bin/java.exe';$ErrorActionPreference='Continue';$version=(& $java -version 2>&1|Out-String);$versionCode=$LASTEXITCODE;$ErrorActionPreference='Stop'
 if($versionCode -or $version -notmatch 'version "21\.'){throw 'JDK21 required'}
@@ -51,10 +51,12 @@ try{
    $ErrorActionPreference='Continue'; & .\mvnw.cmd -B -ntp dependency:build-classpath "-Dmdep.outputFile=$private/classpath.txt" *> (Join-Path $private 'classpath-private.log');$code=$LASTEXITCODE;$ErrorActionPreference='Stop';if($code){throw 'Dependency classpath build failed'}
   }finally{Pop-Location}
   $candidate=Get-Content -Raw -LiteralPath (Join-Path $repo 'database/enrollment-integration-candidate.json')|ConvertFrom-Json
+  $extension=Get-Content -Raw -LiteralPath (Join-Path $repo 'database/core-demo-candidate.json')|ConvertFrom-Json
+  $approved=@($candidate.entries)+@($extension.additionalMigrations)
   $compiledRoot=Join-Path $repo 'backend/target/classes/db'
   $compiled=@(Get-ChildItem -LiteralPath $compiledRoot -Recurse -File -Filter 'V*__*.sql')
-  if($compiled.Count -ne $candidate.entries.Count){throw 'Unexpected compiled SQL; inspect stale build artifacts before Flyway'}
-  foreach($item in $candidate.entries){
+  if($compiled.Count -ne $approved.Count){throw 'Unexpected compiled SQL; inspect stale build artifacts before Flyway'}
+  foreach($item in $approved){
    $relative=$item.path.Substring('database/'.Length);if($relative.StartsWith('migrations/')){$relative='migration/'+$relative.Substring('migrations/'.Length)}
    $file=Join-Path $compiledRoot $relative
    if(!(Test-Path -LiteralPath $file) -or (Get-FileHash -Algorithm SHA256 -LiteralPath $file).Hash.ToLowerInvariant() -ne $item.sha256){throw 'Compiled SQL differs from the frozen candidate'}

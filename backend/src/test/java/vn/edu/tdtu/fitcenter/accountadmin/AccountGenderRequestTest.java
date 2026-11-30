@@ -38,12 +38,13 @@ class AccountGenderRequestTest {
     }
 
     @Test
-    void trainerGenderHasItsOwnFile() {
-        var profile = UUID.randomUUID();
-        var genders = new TrainerGenders(directory.resolve("genders.properties"));
-        genders.save(profile, "MALE");
-
-        assertEquals(Optional.of("MALE"), new TrainerGenders(directory.resolve("genders.properties")).find(profile));
-        assertEquals(Optional.empty(), new TrainerPhones(directory.resolve("phones.properties")).find(profile));
+    void legacyGenderRemainsReadableWithoutWritingFiles(@org.junit.jupiter.api.io.TempDir Path directory) throws Exception {
+        var profile=UUID.randomUUID();var file=directory.resolve("genders.properties");
+        java.nio.file.Files.writeString(file,profile+"=MALE\n");
+        var jdbc=org.mockito.Mockito.mock(org.springframework.jdbc.core.JdbcTemplate.class);
+        org.mockito.Mockito.when(jdbc.queryForObject(org.mockito.ArgumentMatchers.anyString(),org.mockito.ArgumentMatchers.eq(Boolean.class))).thenReturn(false);
+        var details=new TrainerDetails(jdbc,directory.resolve("phones.properties"),file);
+        assertEquals(Optional.of("MALE"),new TrainerGenders(details).find(profile));
+        assertEquals(Optional.empty(),new TrainerPhones(details).find(profile));
     }
 }

@@ -43,10 +43,7 @@ class KioskCheckinService {
     // Face Service chỉ trả mã hội viên; tên và gói tập lấy từ backend.
     final backend = core;
     if (backend == null) {
-      return CheckInResponse(
-        result: CheckInResult.success,
-        memberName: result.memberId,
-      );
+      throw const CoreException('CORE_NOT_CONFIGURED');
     }
 
     final card = await backend.scan(result.memberId!);

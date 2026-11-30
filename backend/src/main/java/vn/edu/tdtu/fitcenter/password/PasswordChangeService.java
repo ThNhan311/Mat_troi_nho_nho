@@ -58,8 +58,8 @@ public class PasswordChangeService {
         if (encoder.matches(newPassword, user.getPasswordHash())) {
             throw new ActivationFailure(400, "ERR_PASSWORD_UNCHANGED", "Mật khẩu mới phải khác mật khẩu hiện tại.");
         }
-        if (jdbc.update("UPDATE users SET password_hash=? WHERE id=? AND status='ACTIVE'",
-                encoder.encode(newPassword), user.getId()) != 1) {
+        if (jdbc.update("UPDATE users SET password_hash=? WHERE id=? AND status='ACTIVE' AND password_hash=?",
+                encoder.encode(newPassword), user.getId(), user.getPasswordHash()) != 1) {
             throw new ActivationFailure(409, "ERR_PASSWORD_CONFLICT", "Tài khoản vừa thay đổi. Hãy thử lại.");
         }
         wrong.remove(user.getId());

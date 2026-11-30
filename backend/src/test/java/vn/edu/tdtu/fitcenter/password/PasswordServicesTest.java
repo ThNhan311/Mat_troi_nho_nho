@@ -72,6 +72,7 @@ class PasswordServicesTest {
         when(user.getPasswordHash()).thenReturn(encoder.encode("old-password"));
         when(users.findByEmailIgnoreCase(EMAIL)).thenReturn(Optional.of(user));
         when(jdbc.update(anyString(), any(), eq(id))).thenReturn(1);
+        when(jdbc.update(anyString(), any(), eq(id), anyString())).thenReturn(1);
         resets = new PasswordResetService(users, jdbc, mailer, encoder, clock);
         changes = new PasswordChangeService(users, jdbc, encoder, clock);
     }
@@ -132,9 +133,9 @@ class PasswordServicesTest {
         assertEquals("ERR_PASSWORD_CURRENT", code(() -> changes.change(EMAIL, "wrong", "brand-new-password")));
         assertEquals("ERR_PASSWORD_UNCHANGED", code(() -> changes.change(EMAIL, "old-password", "old-password")));
         assertEquals("ERR_VALIDATION", code(() -> changes.change(EMAIL, "old-password", "short")));
-        verify(jdbc, never()).update(anyString(), any(), eq(id));
+        verify(jdbc, never()).update(anyString(), any(), eq(id), anyString());
         changes.change(EMAIL, "old-password", "brand-new-password");
-        verify(jdbc, times(1)).update(anyString(), any(), eq(id));
+        verify(jdbc, times(1)).update(anyString(), any(), eq(id), anyString());
     }
 
     @Test

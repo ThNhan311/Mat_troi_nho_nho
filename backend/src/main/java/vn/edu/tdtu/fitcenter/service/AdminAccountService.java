@@ -41,7 +41,7 @@ public class AdminAccountService {
                 ? members.saveAndFlush(Member.builder().user(user).fullName(request.fullName()).phone(request.phone()).gender(request.gender()).build()).getId()
                 : pts.saveAndFlush(PersonalTrainer.builder().user(user).fullName(request.fullName()).build()).getId();
         jdbc.update("INSERT INTO audit_logs(actor_user_id,actor_type,action,entity_type,entity_id,details) VALUES(?,'USER','ACCOUNT_CREATED_PENDING_ACTIVATION','USER',?,jsonb_build_object('role',?::text))",admin,user.getId(),role.name());
-        // Written last, and a failure here still rolls the new account back.
+        // DB-backed details join this transaction, including initial legacy import.
         if(role==Role.PT && request.phone()!=null)trainerPhones.save(profile,request.phone());
         if(role==Role.PT && request.gender()!=null)trainerGenders.save(profile,request.gender());
         return new AccountResponse(user.getId(),profile,user.getEmail(),request.fullName(),role.name(),"DISABLED",true);

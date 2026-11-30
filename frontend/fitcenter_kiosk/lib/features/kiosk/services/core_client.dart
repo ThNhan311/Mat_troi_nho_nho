@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:http/http.dart' as http;
 
@@ -110,10 +111,18 @@ class CoreClient {
   }
 
   /// Báo một lượt nhận diện. null khi mã này không phải hội viên trong hệ thống.
-  Future<MemberCard?> scan(String memberId) async {
+  static String _requestId() {
+    final bytes = List<int>.generate(16, (_) => Random.secure().nextInt(256));
+    bytes[6] = (bytes[6] & 15) | 64; bytes[8] = (bytes[8] & 63) | 128;
+    final hex = bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
+    return '${hex.substring(0,8)}-${hex.substring(8,12)}-${hex.substring(12,16)}-${hex.substring(16,20)}-${hex.substring(20)}';
+  }
+
+  Future<MemberCard?> scan(String memberId, {String? requestId}) async {
     final response = await _send(
       'POST',
       '/kiosk/members/${Uri.encodeComponent(memberId)}/scan',
+      requestId: requestId ?? _requestId(),
     );
     // 400: mã không phải UUID (đăng ký thử trước đây); 404: không có hội viên.
     if (response.statusCode == 400 || response.statusCode == 404) return null;
@@ -130,9 +139,11 @@ class CoreClient {
     String method,
     String path, {
     Map<String, String>? body,
+    String? requestId,
   }) async {
     final request = http.Request(method, Uri.parse('$_baseUrl$path'))
       ..headers['X-Kiosk-Token'] = _token;
+    if (requestId != null) request.headers['X-Request-Id'] = requestId;
     if (body != null) {
       request.headers['Content-Type'] = 'application/json';
       request.body = jsonEncode(body);

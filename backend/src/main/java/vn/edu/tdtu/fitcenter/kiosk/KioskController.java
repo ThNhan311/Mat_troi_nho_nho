@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.LinkedHashMap;
@@ -122,13 +123,17 @@ public class KioskController {
 
     @PostMapping("/api/v1/kiosk/members/{memberId}/scan")
     @PreAuthorize("hasRole('FACE_KIOSK')")
-    public ResponseEntity<KioskMembers.Card> scan(@PathVariable UUID memberId) {
-        var card = members.card(memberId);
-        faces.seen(memberId);
-        desk.scanned(memberId, card.fullName(), card.role().name(), card.membershipValid());
-        if (card.membershipValid()) {
-            attendance.record(memberId, card.role());
-        }
-        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(card);
+    public ResponseEntity<KioskMembers.Card> scan(@PathVariable UUID memberId,
+            @RequestHeader(value="X-Request-Id",required=false) UUID requestId) {
+        // Old kiosk clients omit the optional header; new clients retain one ID per capture.
+        UUID id=requestId==null?UUID.randomUUID():requestId;
+        var result=attendance.scan(memberId,id);
+        var card=result.card();
+        desk.scanned(memberId,card.fullName(),card.role().name(),card.membershipValid());
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .header("X-Request-Id",id.toString()).header("X-Checked-At",result.checkedAt().toString())
+                .header("X-Identity-Mode","UNVERIFIED_KIOSK")
+                .header("X-Request-Replayed",Boolean.toString(result.replayed()))
+                .header("X-Attendance-Created",Boolean.toString(result.attendanceCreated())).body(card);
     }
 }

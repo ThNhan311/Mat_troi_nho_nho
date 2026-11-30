@@ -126,7 +126,7 @@ public class AccountAdminService {
             jdbc.update("UPDATE members SET gender = ? WHERE id = ?", gender, target.profileId());
         }
         audit(admin, "ACCOUNT_UPDATED", userId);
-        // The files are written after every database step has passed.
+        // Both details are DB writes participating in this transaction; no file publication.
         if (gender != null && target.role() == Role.PT) {
             trainerGenders.save(target.profileId(), gender);
         }

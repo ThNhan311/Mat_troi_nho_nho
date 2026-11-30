@@ -1,15 +1,12 @@
 package vn.edu.tdtu.fitcenter.accountadmin;
-
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-
-import java.nio.file.Path;
-
-/** Trainer phone numbers. */
+import java.util.Optional;
+import java.util.UUID;
 @Component
-public class TrainerPhones extends TrainerFile {
-    public TrainerPhones(
-            @Value("${fitcenter.trainer-phones.file:${user.home}/.fitcenter/trainer-phones.properties}") Path file) {
-        super(file);
-    }
+public class TrainerPhones {
+    private final TrainerDetails store;
+    public TrainerPhones(TrainerDetails store){this.store=store;}
+    public Optional<String> find(UUID id){return store.find(id,"phone");}
+    public void save(UUID id,String value){store.save(id,"phone",value);}
+    public void remove(UUID id){store.remove(id,"phone");}
 }
