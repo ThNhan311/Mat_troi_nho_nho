@@ -7,12 +7,18 @@ import 'transfer_info.dart';
 import '../services/membership_plan_service.dart';
 import '../widgets/record_card.dart';
 import 'person_code.dart';
+import 'table_style.dart';
 import '../widgets/selectable_dialog.dart';
 
 const _actions = {
   'SUCCESS': 'Xác nhận đã nhận tiền',
   'FAILED': 'Báo thất bại',
   'CANCELLED': 'Hủy giao dịch',
+};
+const _actionIcons = {
+  'SUCCESS': Icons.check_circle_outline,
+  'FAILED': Icons.error_outline,
+  'CANCELLED': Icons.cancel_outlined,
 };
 
 class PaymentSimulatorPage extends StatefulWidget {
@@ -179,6 +185,154 @@ class _PaymentSimulatorPageState extends State<PaymentSimulatorPage> {
     }
   }
 
+  Widget table() => LayoutBuilder(
+    builder: (context, box) {
+      final colors = Theme.of(context).colorScheme;
+      // A narrow window closes the gaps before the table has to scroll.
+      final narrow = box.maxWidth < 1200;
+      return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minWidth: box.maxWidth),
+          // The shaded heading must follow the rounded corners too.
+          child: ClipRRect(
+            borderRadius: tableRadius,
+            child: DataTable(
+              decoration: BoxDecoration(
+                color: colors.surface,
+                borderRadius: tableRadius,
+              ),
+              border: tableGrid(context),
+              headingRowColor: tableHeading(context),
+              headingTextStyle: tableHeadingStyle,
+              columnSpacing: narrow ? 12 : 20,
+              horizontalMargin: narrow ? 10 : 16,
+              dataRowMinHeight: 56,
+              dataRowMaxHeight: 84,
+              columns: const [
+                DataColumn(label: Text('Giao dịch')),
+                DataColumn(label: Text('Nội dung CK')),
+                DataColumn(label: Text('Mã hội viên')),
+                DataColumn(label: Text('Gói')),
+                DataColumn(label: Text('Số tiền'), numeric: true),
+                DataColumn(label: Text('Trạng thái')),
+                DataColumn(label: Text('Kỳ sử dụng')),
+                DataColumn(label: Text('Thao tác')),
+              ],
+              rows: [for (final p in rows) tableRow(context, p)],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+
+  DataRow tableRow(BuildContext context, RenewalPayment p) {
+    final theme = Theme.of(context), small = theme.textTheme.bodySmall;
+    return DataRow(
+      key: ValueKey(p.id),
+      cells: [
+        DataCell(
+          Semantics(
+            key: ValueKey('simulator-${p.id}'),
+            container: true,
+            label: 'Mã giao dịch: ${p.id}',
+            child: Text(
+              personCode(p.id),
+              style: const TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
+        ),
+        DataCell(Text(transferCode(p.id))),
+        DataCell(Text(personCode(p.memberId))),
+        DataCell(twoLines(p.planName, ['${p.days} ngày'], small)),
+        DataCell(
+          Text(
+            moneyText(p.cents),
+            style: TextStyle(
+              color: theme.colorScheme.primary,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        DataCell(statusChip(context, p)),
+        DataCell(
+          SizedBox(
+            width: 190,
+            child: twoLines(p.fulfillmentLabel, [
+              if (p.reason != null) 'Lý do đối soát: ${p.reason}',
+              if (p.start != null && p.end != null)
+                '${showPaidDate(p.start!)} – ${showPaidDate(p.end!)}',
+            ], small),
+          ),
+        ),
+        DataCell(
+          p.status != 'PENDING'
+              ? const Text('—')
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final state in _actions.keys)
+                      IconButton(
+                        key: ValueKey('${p.id}-$state'),
+                        tooltip: _actions[state],
+                        color: state == 'SUCCESS'
+                            ? theme.colorScheme.primary
+                            : theme.colorScheme.error,
+                        icon: Icon(_actionIcons[state]),
+                        onPressed: busy || loading || pending != null
+                            ? null
+                            : () => confirm(p, state),
+                      ),
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget twoLines(String first, List<String> more, TextStyle? small) => Column(
+    mainAxisAlignment: MainAxisAlignment.center,
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(first, maxLines: 2, overflow: TextOverflow.ellipsis),
+      for (final line in more)
+        Tooltip(
+          message: line,
+          child: Text(
+            line,
+            style: small,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+    ],
+  );
+
+  Widget statusChip(BuildContext context, RenewalPayment p) {
+    final colors = Theme.of(context).colorScheme;
+    final (background, foreground) = switch (p.status) {
+      'SUCCESS' => (colors.primaryContainer, colors.onPrimaryContainer),
+      'PENDING' => (colors.tertiaryContainer, colors.onTertiaryContainer),
+      _ => (colors.errorContainer, colors.onErrorContainer),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: background,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        p.statusLabel,
+        style: TextStyle(
+          color: foreground,
+          fontSize: 12,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!current) return const SizedBox.shrink();
@@ -224,58 +378,10 @@ class _PaymentSimulatorPageState extends State<PaymentSimulatorPage> {
                 padding: EdgeInsets.all(16),
                 child: Text('Chưa có giao dịch gia hạn.'),
               ),
-            for (final p in rows)
-              Semantics(
-                container: true,
-                explicitChildNodes: true,
-                label: 'Mã giao dịch: ${p.id}',
-                child: ConstrainedBox(
-                  key: ValueKey('simulator-${p.id}'),
-                  constraints: const BoxConstraints(maxWidth: 600),
-                  child: SelectionArea(
-                    child: RecordCard(
-                      icon: Icons.receipt_long_outlined,
-                      title: 'Giao dịch ${personCode(p.id)}',
-                      rows: [
-                        RecordRow('Nội dung chuyển khoản', transferCode(p.id)),
-                        RecordRow('Mã hội viên', personCode(p.memberId)),
-                        RecordRow('Gói', p.planName),
-                        RecordRow('Thời hạn', '${p.days} ngày'),
-                        RecordRow('Số tiền', moneyText(p.cents), strong: true),
-                        RecordRow('Trạng thái', p.statusLabel),
-                        RecordRow('Kỳ sử dụng', p.fulfillmentLabel),
-                        if (p.reason != null)
-                          RecordRow('Lý do đối soát', p.reason!),
-                        if (p.start != null && p.end != null)
-                          RecordRow(
-                            'Thời gian sử dụng',
-                            '${showPaidDate(p.start!)} – ${showPaidDate(p.end!)}',
-                          ),
-                      ],
-                      action: p.status != 'PENDING'
-                          ? null
-                          : Wrap(
-                              spacing: 8,
-                              children: [
-                                for (final state in [
-                                  'SUCCESS',
-                                  'FAILED',
-                                  'CANCELLED',
-                                ])
-                                  FilledButton(
-                                    key: ValueKey('${p.id}-$state'),
-                                    onPressed:
-                                        busy || loading || pending != null
-                                        ? null
-                                        : () => confirm(p, state),
-                                    child: Text(_actions[state]!),
-                                  ),
-                              ],
-                            ),
-                    ),
-                  ),
-                ),
-              ),
+            if (rows.isNotEmpty) ...[
+              const SizedBox(height: 16),
+              SelectionArea(child: table()),
+            ],
           ],
         ),
       ),

@@ -21,6 +21,8 @@ import '../widgets/selectable_dialog.dart';
 
 enum _Action { edit, plan, face, removeFace, history, delete }
 
+const _allFilter = 'all', _noFaceFilter = 'no-face', _planFilter = 'plan:';
+
 class AccountsPage extends StatefulWidget {
   final AdminAccountService service;
   final VoidCallback onLogout;
@@ -39,7 +41,7 @@ class AccountsPage extends StatefulWidget {
 }
 
 class _AccountsPageState extends State<AccountsPage> {
-  String _role = 'MEMBER', _query = '', _status = 'Tất cả';
+  String _role = 'MEMBER', _query = '', _filter = _allFilter;
   List<AdminAccount> _rows = [];
   Map<String, AccountDetail>? _details;
   // null: not read (yet); the table then shows a dash.
@@ -270,16 +272,46 @@ class _AccountsPageState extends State<AccountsPage> {
     onAction: _modal ? null : (action) => _run(action, a),
   );
 
+  /// Filter value to label. Packages are the ones members in this list have.
+  Map<String, String> get _filters {
+    final plans =
+        _role == 'MEMBER'
+              ? {
+                  for (final a in _rows)
+                    if (_details?[a.profileId]?.planName case final String name)
+                      name,
+                }.toList()
+              : <String>[]
+          ..sort();
+    return {
+      _allFilter: 'Tất cả',
+      // Without a camera screen the server's face state is not shown at all.
+      if (widget.kiosk != null) _noFaceFilter: 'Chưa đăng ký khuôn mặt',
+      for (final name in plans) '$_planFilter$name': 'Gói: $name',
+    };
+  }
+
+  bool _matches(AdminAccount a, String filter) {
+    if (filter == _allFilter) return true;
+    final detail = _details?[a.profileId];
+    // An unknown face state is not the same as "not registered".
+    if (filter == _noFaceFilter) return detail?.face == 'NONE';
+    return '$_planFilter${detail?.planName}' == filter;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final filters = _filters;
+    // While reloading, the chosen package may not be known yet.
+    final filter = filters.containsKey(_filter) ? _filter : _allFilter;
     final rows = _rows.where((a) {
       final phone = _details?[a.profileId]?.phone ?? '';
       return (a.fullName.toLowerCase().contains(_query) ||
               a.email.toLowerCase().contains(_query) ||
               personCode(a.profileId).toLowerCase().contains(_query) ||
               phone.contains(_query)) &&
-          (_status == 'Tất cả' || a.statusLabel == _status);
+          _matches(a, filter);
     }).toList();
     return Scaffold(
       appBar: AppBar(
@@ -334,6 +366,7 @@ class _AccountsPageState extends State<AccountsPage> {
                     setState(() {
                       _role = s.first;
                       _query = '';
+                      _filter = _allFilter;
                     });
                     _load();
                   },
@@ -348,23 +381,43 @@ class _AccountsPageState extends State<AccountsPage> {
                   prefixIcon: const Icon(Icons.search),
                 ),
               ),
-              status: DropdownButtonFormField<String>(
-                initialValue: _status,
-                decoration: InputDecoration(
-                  labelText: 'Lọc theo trạng thái',
-                  prefixIcon: const Icon(Icons.filter_list),
-                ),
-                items: [
-                  for (final s in [
-                    'Tất cả',
-                    'Đang hoạt động',
-                    'Chưa kích hoạt',
-                  ])
-                    DropdownMenuItem(value: s, child: Text(s)),
+              status: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4, bottom: 6),
+                    child: Text('Lọc theo', style: theme.textTheme.bodyMedium),
+                  ),
+                  // Unlike a dropdown button, this list opens below the field
+                  // instead of covering it.
+                  DropdownMenu<String>(
+                    // A new key shows the right label when the choices change.
+                    key: ValueKey('account-filter-$_role-$filter'),
+                    initialSelection: filter,
+                    expandedInsets: EdgeInsets.zero,
+                    requestFocusOnTap: false,
+                    menuHeight: 320,
+                    leadingIcon: const Icon(Icons.filter_list),
+                    menuStyle: MenuStyle(
+                      backgroundColor: WidgetStatePropertyAll(
+                        theme.colorScheme.surface,
+                      ),
+                      shape: WidgetStatePropertyAll(
+                        RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ),
+                    ),
+                    dropdownMenuEntries: [
+                      for (final entry in filters.entries)
+                        DropdownMenuEntry(value: entry.key, label: entry.value),
+                    ],
+                    onSelected: (value) {
+                      if (value != null) setState(() => _filter = value);
+                    },
+                  ),
                 ],
-                onChanged: (s) {
-                  if (s != null) setState(() => _status = s);
-                },
               ),
             ),
             Padding(
@@ -429,6 +482,7 @@ class _FilterBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
       child: box.maxWidth >= _tableWidth
           ? Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Expanded(flex: 2, child: search),
                 const SizedBox(width: 16),

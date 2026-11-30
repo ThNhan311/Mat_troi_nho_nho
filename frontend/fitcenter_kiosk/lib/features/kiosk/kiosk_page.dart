@@ -15,6 +15,7 @@ import 'services/face_service_client.dart';
 import 'services/face_service_config.dart';
 import 'services/kiosk_camera.dart';
 import 'services/kiosk_checkin_service.dart';
+import 'services/kiosk_sound.dart';
 import 'widgets/kiosk_camera_preview.dart';
 
 class KioskPage extends StatefulWidget {
@@ -77,6 +78,7 @@ class _KioskPageState extends State<KioskPage> {
   }
 
   final KioskCamera _camera = KioskCamera();
+  final KioskSound _sound = KioskSound();
 
   KioskState _state = KioskState.idle;
 
@@ -105,6 +107,7 @@ class _KioskPageState extends State<KioskPage> {
     _resultTimer?.cancel();
     _noticeTimer?.cancel();
     _camera.dispose();
+    _sound.dispose();
     _core?.close();
     super.dispose();
   }
@@ -281,6 +284,7 @@ class _KioskPageState extends State<KioskPage> {
         case CheckInResult.success:
           _needsLeave = true;
           _resetNotice();
+          unawaited(_sound.success());
           setState(() {
             _state = KioskState.success;
             _memberName = response.memberName ?? 'Hội viên';
