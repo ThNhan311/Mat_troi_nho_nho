@@ -105,3 +105,7 @@ Dependency preparation: normal merge of PR12 source0ca348d into PR10 candidate; 
 Current dependency candidate e3373eb36516ca224a73b851272e3fb3bcb08daf verified611sourceblobs; Core6da4469 and dataset0ca348d unchanged. README/status dependency conflicts resolved; Node32+15groups pass. No main merge, waiting only external protected-main eligibility.
 
 Final clean-checkout check:611source blobs, approved13SQL inventory and1053relative Markdown links resolve; Node groups32/15pass. Main vẫn1e6a831, remotePR12=0ca348d. No new executable changes after source proofs.
+
+## Protected-main clarification — 30/11/2026
+
+Maintainer supplied PR12 merge-box evidence: at least 1 approving review by a reviewer with write access is required, currently no reviews. PR12 head0ca348d and PR10 head98b3775 remain unmerged/BLOCKED on main1e6a831; API reads confirm empty review lists. This replaces the earlier unknown approval count for PR12 only. PR10 exact displayed requirements still require verification. Do not self-approve or use the bypass option. Independent fixes/test/push are complete; the remaining action is qualified external review, followed by normal expected-HEAD merge and clean-main smoke when eligible. No executable/source changes or repeated suites for this documentation update. [Batch gate details](backend-handover/evidence/PR_BATCH_20261130.md).
