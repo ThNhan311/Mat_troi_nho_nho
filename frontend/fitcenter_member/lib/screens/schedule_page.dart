@@ -1011,24 +1011,11 @@ class _SchedulePageState extends State<SchedulePage> {
         ),
         child: Row(
           children: [
-            Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? Theme.of(context).colorScheme.primary
-                          .withValues(alpha: 0.18)
-                    : Theme.of(context).colorScheme.onSurface
-                          .withValues(alpha: 0.08),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                Icons.person,
-                color: isSelected
-                    ? Theme.of(context).colorScheme.primary
-                    : Theme.of(context).colorScheme.onSurface
-                          .withValues(alpha: 0.6),
-              ),
+            TrainerPhoto(
+              api: state.service.api,
+              id: trainer['id']!,
+              name: trainerName,
+              size: 46,
             ),
             const SizedBox(width: 14),
             Expanded(
