@@ -1,0 +1,11 @@
+.git
+.github
+docs
+local-private
+docker/seed
+**/target
+**/.dart_tool
+**/build
+**/.venv
+**/node_modules
+*.log

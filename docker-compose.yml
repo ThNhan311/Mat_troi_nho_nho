@@ -1,0 +1,74 @@
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    command: ["postgres", "-p", "15441"]
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_SUPER_PASSWORD:-postgres_admin_pass}
+      FITCENTER_DB_PASS: ${DB_PASSWORD:-fitcenter_docker_pass}
+    ports:
+      - "127.0.0.1:15442:15441"
+      - "127.0.0.1:18086:18086"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/seed/00-init.sh:/docker-entrypoint-initdb.d/00-init.sh:ro
+      - ./docker/seed/01-init.sql:/docker-seed/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -p 15441 -U fitcenter_account_app -d fitcenter_account_1c8015a487d1_history_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    network_mode: "service:postgres"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 18087
+      SPRING_PROFILES_ACTIVE: core-demo
+      DB_URL: jdbc:postgresql://127.0.0.1:15441/fitcenter_account_1c8015a487d1_history_test
+      DB_USERNAME: fitcenter_account_app
+      DB_PASSWORD: ${DB_PASSWORD:-fitcenter_docker_pass}
+      JWT_SECRET: ${JWT_SECRET:-Zm9vYmFyYmF6cXV4MTIzNDU2Nzg5MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDEyMzQ1Njc4OTA=}
+      CORS_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:3001,http://localhost:3002
+      ACCOUNT_INTEGRATION_GUARD_VERIFIED: "true"
+      RENEWAL_GUARD_VERIFIED: "true"
+      FITCENTER_KIOSK_ENABLED: ${FITCENTER_KIOSK_ENABLED:-true}
+      FITCENTER_KIOSK_TOKEN: ${FITCENTER_KIOSK_TOKEN:-fitcenter-default-kiosk-token-2026}
+      FITCENTER_MAIL_SMTP_ENABLED: ${FITCENTER_MAIL_SMTP_ENABLED:-false}
+      FITCENTER_SMTP_USER: ${FITCENTER_SMTP_USER:-}
+      FITCENTER_SMTP_APP_PASSWORD: ${FITCENTER_SMTP_APP_PASSWORD:-}
+      FITCENTER_SMTP_ALLOWED_RECIPIENTS: ${FITCENTER_SMTP_ALLOWED_RECIPIENTS:-}
+    volumes:
+      - ./docker/seed/fitcenter-home:/root/.fitcenter
+
+  api-proxy:
+    image: nginx:alpine
+    restart: unless-stopped
+    network_mode: "service:postgres"
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend/api-proxy.conf:/etc/nginx/conf.d/default.conf:ro
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - api-proxy
+    ports:
+      - "3000:3000"
+      - "3001:3001"
+      - "3002:3002"
+
+volumes:
+  postgres_data:
